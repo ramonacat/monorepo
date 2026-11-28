@@ -198,7 +198,7 @@ pub async fn delete(
 pub async fn get_host_state(
     extract::State(app_state): extract::State<AppState>,
     extract::Path(hostname): extract::Path<String>,
-) -> (StatusCode, Json<HostStateV2>) {
+) -> (StatusCode, Json<Option<HostStateV2>>) {
     let mut connection = app_state.db_connect().await;
     let hostname = Hostname::new(hostname);
 
@@ -209,5 +209,12 @@ pub async fn get_host_state(
         .await
         .unwrap();
 
-    (StatusCode::OK, Json(state))
+    (
+        if state.is_some() {
+            StatusCode::OK
+        } else {
+            StatusCode::NOT_FOUND
+        },
+        Json(state),
+    )
 }

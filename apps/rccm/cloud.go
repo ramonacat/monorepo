@@ -54,30 +54,17 @@ func (c *cloud) HasClusterID() bool {
 type instances struct{}
 
 func (c *instances) InstanceExists(ctx context.Context, node *v1.Node) (bool, error) {
-	addrs, err := net.LookupHost(fmt.Sprintf("%v.devices.i.ramona.fun", node.Name))
-
+	client := NewRasClient()
+	host, err := client.GetHost(node.Name)
 	if err != nil {
-		if dnserror, ok := err.(*net.DNSError); ok && dnserror.IsNotFound {
-			return false, nil
-		}
-
 		return false, err
 	}
 
-	for _, addr := range addrs {
-		ip := net.ParseIP(addr)
-
-		if ip == nil {
-			klog.Warningf("failed to parse IP %v", ip)
-			continue
-		}
-
-		if ip.To4() != nil {
-			return true, nil
-		}
+	if host == nil {
+		return false, nil
 	}
 
-	return false, errors.New("failed to find ipv4 for this host")
+	return true, nil
 }
 
 // InstanceMetadata implements [cloudprovider.InstancesV2].
@@ -86,6 +73,10 @@ func (c *instances) InstanceMetadata(ctx context.Context, node *v1.Node) (*cloud
 	host, err := client.GetHost(node.Name)
 	if err != nil {
 		return nil, err
+	}
+
+	if host == nil {
+		return nil, fmt.Errorf("host %v does not exist", node.Name)
 	}
 
 	return &cloudprovider.InstanceMetadata{

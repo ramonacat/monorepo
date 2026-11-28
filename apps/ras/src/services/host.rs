@@ -58,13 +58,17 @@ pub async fn update_main_ip(
 pub async fn get_state_v2(
     tx: &mut Transaction<'_, Postgres>,
     hostname: Hostname,
-) -> anyhow::Result<HostStateV2> {
+) -> anyhow::Result<Option<HostStateV2>> {
     let result = sqlx::query!(
         "SELECT id, main_ip, zone, region FROM host WHERE name = $1",
         hostname.first_label()
     )
-    .fetch_one(&mut **tx)
+    .fetch_optional(&mut **tx)
     .await?;
+
+    let Some(result) = result else {
+        return Ok(None);
+    };
 
     let ip = if let Some(ip) = result.main_ip {
         ip
@@ -84,12 +88,12 @@ pub async fn get_state_v2(
             .unwrap()
     };
 
-    Ok(HostStateV2 {
+    Ok(Some(HostStateV2 {
         id: result.id,
         main_ip: ip.addr(),
         zone: result.zone,
         region: result.region,
-    })
+    }))
 }
 
 pub async fn ensure_host(
