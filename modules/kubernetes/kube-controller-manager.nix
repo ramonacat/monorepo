@@ -27,7 +27,6 @@
         Nice = -10;
         ExecStart = ''
           ${pkgs.kubernetes}/bin/kube-controller-manager \
-              --allocate-node-cidrs=true \
               --logging-format=json \
               --authentication-kubeconfig=${klib.kubeconfig-path "default-controller-manager"} \
               --authorization-kubeconfig=${klib.kubeconfig-path "default-controller-manager"} \
