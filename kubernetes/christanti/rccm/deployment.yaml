@@ -28,7 +28,7 @@ spec:
       dnsPolicy: Default
       containers:
       - name: rccm
-        image: code.ramona.fun/ramona/monorepo/rccm:1795341802
+        image: code.ramona.fun/ramona/monorepo/rccm:1795895629
         imagePullPolicy: IfNotPresent
         env:
           - name: SSL_CERT_FILE
