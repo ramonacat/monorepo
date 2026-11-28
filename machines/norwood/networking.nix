@@ -28,6 +28,7 @@ _: {
             "195.179.224.53"
             "209.126.15.53"
           ];
+          DNSDefaultRoute = false;
         };
         routes = [
           {
