@@ -46,6 +46,10 @@ func (c *RasClient) GetHost(name string) (*HostStateV2, error) {
 		return nil, err
 	}
 
+	if response.StatusCode == 404 {
+		return nil, nil
+	}
+
 	state := HostStateV2{}
 	err = json.UnmarshalRead(response.Body, &state)
 
