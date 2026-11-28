@@ -25,10 +25,7 @@ main() {
 	nix-store --realise "$closure"
 
 	"$closure"/bin/switch-to-configuration "$UPDATES_MODE"
-
-	if [[ "$UPDATES_MODE" == "switch" ]]; then
-		nix-env --profile /nix/var/nix/profiles/system --set "$closure"
-	fi
+	nix-env --profile /nix/var/nix/profiles/system --set "$closure"
 
 	[ -n "$UPDATES_POST" ] && $UPDATES_POST
 }
