@@ -1,5 +1,12 @@
-{ config, lib, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
   config = {
+    systemd.services.containerd.path = with pkgs; [ nftables ];
     environment.etc =
       let
         config-path = "/cni/net.d";
@@ -12,13 +19,14 @@
               "type": "bridge",
               "bridge": "cni0",
               "isGateway": true,
-              "ipMasq": false,
+              "isDefaultGateway": true,
+              "ipMasq": true,
+              "ipMasqBackend": "nftables",
               "hairpinMode": true,
               "ipam": {
                   "type": "host-local",
                   "subnet": "${config.ramona.kubernetes.host-pod-cidr}",
                   "routes": [
-                      { "dst": "0.0.0.0/0" }
                   ]
               }
           }
@@ -40,46 +48,30 @@
         '';
       };
     networking = {
-      nftables.tables.masq-cni = {
+      nftables.tables.masq-net = {
+        family = "inet";
         content = ''
-          chain postrouting {
-              type nat hook postrouting priority srcnat; policy accept;
+          chain postrouting { 
+            type nat hook postrouting priority srcnat - 5; policy accept;
 
-              ip saddr ${config.ramona.kubernetes.host-pod-cidr} ip daddr ${config.ramona.kubernetes.host-pod-cidr} counter accept
-              ip saddr ${config.ramona.kubernetes.host-pod-cidr} ip daddr 10.0.0.0/8 counter accept
-
-              ip saddr ${config.ramona.kubernetes.host-pod-cidr} ip daddr != 224.0.0.0/4 counter masquerade
+            ip saddr != 10.0.0.0/8 ip daddr 10.0.0.0/8 snat to ${config.ramona.kubernetes.ip}
           };
         '';
-        family = "ip";
       };
       firewall = {
         trustedInterfaces = [
           "cni0"
         ];
+        # TODO probably use more specific address ranges here
         extraInputRules = lib.mkIf config.ramona.kubernetes.is-control-plane ''
           ip saddr 10.0.0.0/8 tcp dport 6443 accept
           ip saddr 100.64.0.0/10 tcp dport 6443 accept
         '';
-        extraForwardRules = ''
-          ip saddr 10.0.0.0/8 ip daddr 10.254.0.0/16 accept
-        '';
       };
     };
 
-    # TODO probably use more specific address ranges here
-
     ramona.router = {
       enabled = true;
-
-      # do not accept local routes
-      filter_import = ''
-        if net ~ [ 10.0.0.0/8+ ] then {
-            accept;
-        }
-
-        reject "prefix outside of our local network";
-      '';
     };
   };
 }
