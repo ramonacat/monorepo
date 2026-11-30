@@ -74,7 +74,7 @@ impl Task for InstallLoadBalancers {
             for port in &balancer.ports {
                 writeln!(
                     rulefile,
-                    "ip daddr {} {} dport {} dnat 127.0.0.1:{}",
+                    "ip daddr {} {} dport {} redirect to {}",
                     balancer.ip,
                     match port.protocol {
                         rlib::load_balancers::ServiceProtocol::Tcp => "tcp",

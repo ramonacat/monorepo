@@ -22,7 +22,7 @@
         klib = import ./_lib.nix { inherit lib config; };
         kube-proxy-config = pkgs.writeText "kube-proxy.conf" ''
           apiVersion: kubeproxy.config.k8s.io/v1alpha1
-          bindAddress: 0.0.0.0
+          bindAddress: ${config.ramona.kubernetes.ip}
           bindAddressHardFail: false
           clientConnection:
             kubeconfig: ${klib.kubeconfig-path "default-kube-proxy"}
@@ -31,6 +31,12 @@
           logging:
             format: 'json'
           metricsBindAddress: "0.0.0.0:10249"
+          mode: nftables
+          nftables:
+            masqueradeAll: false
+          nodePortAddresses:
+            - primary
+            - 10.254.0.0/16
         '';
       in
       {

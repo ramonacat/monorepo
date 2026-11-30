@@ -1,4 +1,4 @@
-_: {
+{ config, ... }: {
   networking.hostName = "killian";
 
   systemd.network = {
@@ -14,7 +14,7 @@ _: {
           Name = "dummy0-k8s-ip";
         };
         networkConfig = {
-          Address = "10.64.0.16/32";
+          Address = "${config.ramona.kubernetes.ip}/32";
         };
         linkConfig = {
           ActivationPolicy = "always-up";
