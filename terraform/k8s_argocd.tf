@@ -109,6 +109,76 @@ resource "helm_release" "argo-cd" {
           ]
         })
         "kustomize.buildOptions" = "--enable-helm"
+        // based on https://github.com/argoproj/argo-helm/blob/d4950bf80d3d0a4e9ba692b96052e3f432e51bf5/charts/argo-cd/values.yaml#L380-L433
+        // Endpoints and EndpointSlices removed because of kube-prometheus-stack defining endpoints explicitly
+        "resource.exclusions" = yamlencode([
+          {
+            "apiGroups" : [
+              "coordination.k8s.io"
+            ],
+            "kinds" : [
+              "Lease"
+            ]
+          },
+          {
+            "apiGroups" : [
+              "authentication.k8s.io",
+              "authorization.k8s.io"
+            ],
+            "kinds" : [
+              "SelfSubjectReview",
+              "TokenReview",
+              "LocalSubjectAccessReview",
+              "SelfSubjectAccessReview",
+              "SelfSubjectRulesReview",
+              "SubjectAccessReview"
+            ]
+          },
+          {
+            "apiGroups" : [
+              "certificates.k8s.io"
+            ],
+            "kinds" : [
+              "CertificateSigningRequest"
+            ]
+          },
+          {
+            "apiGroups" : [
+              "cert-manager.io"
+            ],
+            "kinds" : [
+              "CertificateRequest"
+            ]
+          },
+          {
+            "apiGroups" : [
+              "cilium.io"
+            ],
+            "kinds" : [
+              "CiliumIdentity",
+              "CiliumEndpoint",
+              "CiliumEndpointSlice"
+            ]
+          },
+          {
+            "apiGroups" : [
+              "kyverno.io",
+              "reports.kyverno.io",
+              "wgpolicyk8s.io"
+            ],
+            "kinds" : [
+              "PolicyReport",
+              "ClusterPolicyReport",
+              "EphemeralReport",
+              "ClusterEphemeralReport",
+              "AdmissionReport",
+              "ClusterAdmissionReport",
+              "BackgroundScanReport",
+              "ClusterBackgroundScanReport",
+              "UpdateRequest"
+            ]
+          }
+        ])
       },
       params = {
         "server.insecure" = true
