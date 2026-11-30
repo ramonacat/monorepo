@@ -1,5 +1,6 @@
 _: {
   imports = [
+    ../../roles/private
     ../../roles/server-private
 
     ../../modules/kubernetes-christanti

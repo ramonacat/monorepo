@@ -2,7 +2,6 @@ _: {
   imports = [
     ../../roles/all
     ../../roles/installed
-    ../../roles/private
     ../../modules/kubernetes
 
     ./disks.nix
