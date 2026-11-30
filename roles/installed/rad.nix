@@ -174,6 +174,8 @@
               state = "/var/ramona/rad/state.json";
               host_group_names = config.ramona.host-group-names;
               home_subnet = config.ramona.home-subnet;
+              region = config.ramona.machine.location;
+              zone = "az1";
             }
             // (
               if !config.ramona.router.enabled then

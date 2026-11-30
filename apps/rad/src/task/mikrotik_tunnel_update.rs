@@ -231,6 +231,8 @@ async fn update_state(
                     main_ip: None,
                 }),
                 group_names: vec![],
+                region: "home".to_string(),
+                zone: "az1".to_string(),
             },
         )
         .await?;

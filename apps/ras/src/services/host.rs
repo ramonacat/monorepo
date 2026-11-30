@@ -39,14 +39,18 @@ pub async fn update_groups(
     Ok(())
 }
 
-pub async fn update_main_ip(
+pub async fn update_host(
     tx: &mut Transaction<'_, Postgres>,
     hostname: &Hostname,
-    ip: IpNet,
+    main_ip: IpNet,
+    region: &str,
+    zone: &str,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
-        "UPDATE host SET main_ip=$1 WHERE name=$2",
-        ip,
+        "UPDATE host SET main_ip=$1, region=$2, zone=$3 WHERE name=$4",
+        main_ip,
+        region,
+        zone,
         hostname.first_label()
     )
     .execute(&mut **tx)

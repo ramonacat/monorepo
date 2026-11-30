@@ -82,6 +82,8 @@ pub struct Configuration {
     pub state: PathBuf,
     pub host_group_names: Vec<String>,
     pub home_subnet: IpNet,
+    pub region: String,
+    pub zone: String,
 }
 
 impl Configuration {

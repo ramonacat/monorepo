@@ -80,6 +80,8 @@ pub struct PostHostStateRequest {
     pub closure: Option<NixosState>,
     pub networking: Option<NetworkingState>,
     pub group_names: Vec<String>,
+    pub region: String,
+    pub zone: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
