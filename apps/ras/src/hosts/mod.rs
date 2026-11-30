@@ -1,7 +1,5 @@
-pub mod group;
-
 use crate::services::{
-    host::{ensure_host, update_groups, update_main_ip},
+    host::{ensure_host, update_groups, update_host},
     ipam::update_live_ips,
     wireguard::update_wireguard,
 };
@@ -94,8 +92,9 @@ pub async fn post_host_state(
                 if let Some(networking) = request.networking {
                     update_live_ips(tx, &hostname, networking.addresses).await?;
                     update_wireguard(tx, &hostname, networking.wireguard).await?;
+
                     if let Some(main_ip) = networking.main_ip {
-                        update_main_ip(tx, &hostname, main_ip).await?;
+                        update_host(tx, &hostname, main_ip, &request.region, &request.zone).await?;
                     }
                 }
 

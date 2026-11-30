@@ -36,6 +36,8 @@ impl Task for HostStateUpdate {
                 main_ip: Some(host_network_info.main_ip()),
             }),
             group_names: context.config.host_group_names.clone(),
+            region: context.config.region.clone(),
+            zone: context.config.zone.clone(),
         };
 
         ras_client
