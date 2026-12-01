@@ -1,0 +1,100 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: grafana
+  namespace: postgres
+  labels:
+    cnpg.io/reload: "true"
+spec:
+  cluster:
+    name: main
+  databaseReclaimPolicy: delete
+  ensure: present
+  name: grafana
+  owner: grafana
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: grafana
+  namespace: postgres
+  labels:
+    cnpg.io/reload: "true"
+spec:
+  cluster:
+    name: main
+  databaseRoleReclaimPolicy: delete
+  ensure: present
+  inherit: true
+  name: grafana
+  login: true
+  passwordSecret:
+    name: db-password-grafana
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  namespace: postgres
+  name: db-password-grafana
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: db-password-grafana
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: "grafana"
+        password: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: pg-password-generator
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  namespace: postgres
+  name: db-password-grafana
+spec:
+  deletionPolicy: Delete
+  refreshInterval: 1m
+  secretStoreRefs:
+    - name: vault
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: db-password-grafana
+  data:
+    - match:
+        remoteRef:
+          remoteKey: grafana/db-password
+      conversionStrategy: None
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db-password
+spec:
+  refreshInterval: 1m
+  target:
+    name: db-password
+    creationPolicy: Owner
+    template:
+      data:
+        GF_DATABASE_USER: '{{ .username }}'
+        GF_DATABASE_PASSWORD: '{{ .password }}'
+  dataFrom:
+    - sourceRef:
+        storeRef:
+          kind: ClusterSecretStore
+          name: vault
+      extract:
+        key: grafana/db-password
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None

@@ -1,0 +1,56 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+helmCharts:
+  - name: grafana
+    releaseName: grafana
+    repo: "https://grafana-community.github.io/helm-charts"
+    namespace: grafana
+    version: "14.6.0"
+    valuesInline:
+      replicas: 2
+      route:
+        main:
+          enabled: true
+          hostnames: ["grafana2.i.ramona.fun"]
+          parentRefs:
+            - name: gateway-i
+              namespace: kgateway-system
+      podDisruptionBudget:
+        minAvailable: 1
+      plugins:
+        - yesoreyeram-infinity-datasource
+      sidecar:
+        dashboards:
+          enabled: true
+        datasources:
+          enabled: true
+      datasources:
+        "datasources.yaml":
+          apiVersion: 1
+          deleteDatasources:
+            - name: prometheus
+      grafana.ini:
+        paths:
+          data: /var/lib/grafana/
+          logs: /var/log/grafana
+          plugins: /var/lib/grafana/plugins
+          provisioning: /etc/grafana/provisioning
+        analytics:
+          check_for_updates: true
+        plugins:
+          preinstall_auto_update: "false"
+        log:
+          mode: console
+        server:
+          domain: "{{ if (and .Values.ingress.enabled .Values.ingress.hosts) }}{{ tpl (.Values.ingress.hosts | first) . }}{{ else if (and .Values.route.main.enabled .Values.route.main.hostnames) }}{{ tpl (.Values.route.main.hostnames | first) . }}{{ else }}''{{ end }}"
+          root_url: "https://grafana2.i.ramona.fun"
+        unified_storage:
+          index_path: /var/lib/grafana-search/bleve 
+        database:
+          type: postgres
+          host: rw.postgres
+          name: grafana
+          user: grafana
+          # password provided in secret
+resources:
+  - database.yaml
