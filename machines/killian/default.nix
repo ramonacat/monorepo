@@ -10,7 +10,7 @@ _: {
   ];
   config = {
     ramona = {
-      machine.location = "home";
+      machine.location = "pl1";
       home-subnet = "10.64.0.16/32";
 
       kubernetes = {
