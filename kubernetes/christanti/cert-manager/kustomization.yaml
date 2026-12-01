@@ -9,7 +9,9 @@ helmCharts:
     valuesInline:
       crds:
         enabled: true
-      replicaCount: 1
+      replicaCount: 2
+      webhook:
+        replicaCount: 2
       enableCertificateOwnerRef: true
       config: 
         enableGatewayAPI: true
@@ -27,6 +29,9 @@ helmCharts:
       volumeMounts:
         - mountPath: /etc/ssl/certs/
           name: ca-certs
+      prometheus:
+        servicemonitor:
+          enabled: true
   - name: cert-manager-webhook-dnsimple
     releaseName: cert-manager-webhook-dnsimple
     repo: https://puzzle.github.io/cert-manager-webhook-dnsimple
