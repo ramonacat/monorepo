@@ -234,9 +234,11 @@ resource "b2_bucket" "kubernetes-christanti-cloudnative-pg-backups" {
 resource "b2_application_key" "kubernetes-christanti-cloudnative-pg-backups" {
   provider = b2.eu
 
-  key_name     = "kubernetes-christanti-cloudnative-pg-backups"
-  capabilities = ["readFiles", "writeFiles"]
-  bucket_ids   = [b2_bucket.kubernetes-christanti-cloudnative-pg-backups.id]
+  key_name = "kubernetes-christanti-cloudnative-pg-backups"
+  capabilities = [
+    "deleteFiles", "listAllBucketNames", "listBuckets", "listFiles", "readBucketEncryption", "readBucketLifecycleRules", "readBucketLogging", "readBucketNotifications", "readBucketReplications", "readBuckets", "readFiles", "shareFiles", "writeBucketEncryption", "writeBucketLifecycleRules", "writeBucketLogging", "writeBucketNotifications", "writeBucketReplications", "writeBuckets", "writeFiles"
+  ]
+  bucket_ids = [b2_bucket.kubernetes-christanti-cloudnative-pg-backups.id]
 }
 
 resource "vault_kv_secret_v2" "kubernetes-christanti-cloudnative-pg-backups" {
