@@ -118,4 +118,7 @@ resources:
   - secret.yaml
   - service-account.yaml
 patches:
-  - patch_dnsimple.topologySpreadConstraints.yaml
+  - path: patch_dnsimple.topologySpreadConstraints.yaml
+    target:
+      name: cert-manager-webhook-dnsimple
+      kind: Deployment
