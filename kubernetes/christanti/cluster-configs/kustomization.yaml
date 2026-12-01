@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - rbac.yaml
   - forgejo-pull-secret.yaml
+  - priority-class.yaml

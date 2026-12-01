@@ -7,6 +7,8 @@ helmCharts:
     namespace: cert-manager
     version: "v1.21.3"
     valuesInline:
+      global:
+        priorityClassName: infra-base
       crds:
         enabled: true
       replicaCount: 2
@@ -32,6 +34,32 @@ helmCharts:
       prometheus:
         servicemonitor:
           enabled: true
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
+      image:
+        pullPolicy: Always
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+      cainjector:
+        replicaCount: 2
+        image:
+          pullPolicy: Always
+        podDisruptionBudget:
+          enabled: true
+          minAvailable: 1
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: topology.kubernetes.io/zone
+            whenUnsatisfiable: DoNotSchedule
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
   - name: cert-manager-webhook-dnsimple
     releaseName: cert-manager-webhook-dnsimple
     repo: https://puzzle.github.io/cert-manager-webhook-dnsimple
