@@ -12,8 +12,6 @@ helmCharts:
       crds:
         enabled: true
       replicaCount: 2
-      webhook:
-        replicaCount: 2
       enableCertificateOwnerRef: true
       config: 
         enableGatewayAPI: true
@@ -60,11 +58,24 @@ helmCharts:
           - maxSkew: 1
             topologyKey: kubernetes.io/hostname
             whenUnsatisfiable: DoNotSchedule
+      webhook:
+        replicaCount: 2
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: topology.kubernetes.io/zone
+            whenUnsatisfiable: DoNotSchedule
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+        imagePullPolicy: Always
   - name: cert-manager-webhook-dnsimple
     releaseName: cert-manager-webhook-dnsimple
     repo: https://puzzle.github.io/cert-manager-webhook-dnsimple
     namespace: cert-manager
     valuesInline:
+      replicaCount: 2
+      priorityClassName: infra-base
+      useUnprivilegedPort: true
       dnsimple:
         existingTokenSecret: true
         tokenSecretName: dnsimple-token
@@ -74,14 +85,37 @@ helmCharts:
           enabled: true
         staging:
           enabled: true
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
   - name: trust-manager
     releaseName: trust-manager
     repo: "oci://quay.io/jetstack/charts"
     namespace: cert-manager
     version: "v0.26.0"
+    valuesInline:
+      image:
+        pullPolicy: Always
+      resources:
+        limits:
+          cpu: 100m
+          memory: 128Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
 resources:
   - bundle.yaml
+  - dnsimple.pdb.yaml
   - issuer.yaml
   - rbac.yaml
   - secret.yaml
   - service-account.yaml
+patches:
+  - patch_dnsimple.topologySpreadConstraints.yaml
