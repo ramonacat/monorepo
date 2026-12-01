@@ -66,6 +66,9 @@ helmCharts:
                 resources:
                   requests:
                     storage: 20Gi
+      kubeApiserver:
+        tlsConfig:
+          serverName: control-plane.christanti.i.ramona.fun
       kubeEtcd:
         endpoints:
           - 10.64.0.16
