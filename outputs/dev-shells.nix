@@ -8,14 +8,14 @@ pkgs.mkShell {
   packages =
     with pkgs;
     let
-      prepare-kube-config = ''
+      prepare-kube-config = cluster: ''
         export KUBECONFIG=$(mktemp)
         chown $(id -u):$(id -g) $KUBECONFIG
         cleanup() { rm $KUBECONFIG; }
         trap cleanup EXIT
 
         pushd "$RAMONA_FLAKE_ROOT/secrets/" >/dev/null
-        agenix -d darkmore-kubeconfig.age >$KUBECONFIG
+        agenix -d ${cluster}-kubeconfig.age >$KUBECONFIG
         popd >/dev/null
 
         export KUBE_CONFIG_PATH="$KUBECONFIG"
@@ -80,7 +80,7 @@ pkgs.mkShell {
         set +a
         popd >/dev/null
 
-        ${prepare-kube-config}
+        ${prepare-kube-config "darkmore"}
 
         ${pkgs.terraform}/bin/terraform "$@"
       '')
@@ -88,42 +88,49 @@ pkgs.mkShell {
       (pkgs.writeShellScriptBin "kubectl" ''
         set -e
 
-        ${prepare-kube-config}
+        ${prepare-kube-config "darkmore"}
+        ${pkgs.kubernetes}/bin/kubectl "$@"
+      '')
+
+      (pkgs.writeShellScriptBin "kubectl-christanti" ''
+        set -e
+
+        ${prepare-kube-config "christanti"}
         ${pkgs.kubernetes}/bin/kubectl "$@"
       '')
 
       (pkgs.writeShellScriptBin "argocd" ''
         set -e
 
-        ${prepare-kube-config}
+        ${prepare-kube-config "darkmore"}
         ${pkgs.argocd}/bin/argocd "$@"
       '')
 
       (pkgs.writeShellScriptBin "velero" ''
         set -e
 
-        ${prepare-kube-config}
+        ${prepare-kube-config "darkmore"}
         ${pkgs.velero}/bin/velero "$@"
       '')
 
       (pkgs.writeShellScriptBin "kubeseal" ''
         set -e
 
-        ${prepare-kube-config}
+        ${prepare-kube-config "darkmore"}
         ${pkgs.kubeseal}/bin/kubeseal --controller-name sealed-secrets --controller-namespace sealed-secrets "$@"
       '')
 
       (pkgs.writeShellScriptBin "helm" ''
         set -e
 
-        ${prepare-kube-config}
+        ${prepare-kube-config "darkmore"}
         ${pkgs.kubernetes-helm}/bin/helm "$@"
       '')
 
       (pkgs.writeShellScriptBin "kubetail" ''
         set -e
 
-        ${prepare-kube-config}
+        ${prepare-kube-config "darkmore"}
         ${pkgs.kubetail}/bin/kubetail "$@"
       '')
 

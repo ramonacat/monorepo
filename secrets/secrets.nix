@@ -87,6 +87,7 @@ in
   "attic-admin.age".publicKeys = users;
   "darkmore-worker-0-ssh-host-key-rsa.age".publicKeys = users ++ ci ++ [ darkmore-worker-0 ];
   "darkmore-kubeconfig.age".publicKeys = users ++ ci;
+  "christanti-kubeconfig.age".publicKeys = users ++ ci;
   "backups-common-env.age".publicKeys = users ++ privateMachines;
   "backups-common-password.age".publicKeys = users ++ privateMachines;
   "backups-common-rclone.age".publicKeys = users ++ privateMachines;

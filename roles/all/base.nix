@@ -12,6 +12,8 @@
       neovim
       perf
       sysstat
+      conntrack-tools
+      tshark
 
       ramona.r
     ];
