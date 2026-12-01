@@ -1,0 +1,29 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: main
+spec:
+  instances: 3
+  storage:
+    size: 3Gi
+    storageClass: main
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: topology.kubernetes.io/zone
+      whenUnsatisfiable: DoNotSchedule
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+  imageName: ghcr.io/cloudnative-pg/postgresql:18
+  minSyncReplicas: 1
+  startDelay: 360
+  stopDelay: 360
+  switchoverDelay: 360
+  primaryUpdateStrategy: unsupervised
+  primaryUpdateMethod: switchover
+  plugins:
+    - enabled: true
+      isWALArchiver: true
+      name: "barman-cloud.cloudnative-pg.io"
+      parameters:
+        barmanObjectName: main

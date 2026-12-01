@@ -19,7 +19,7 @@ _: {
           {
             ip = "10.64.0.10";
             hostname = "depraysie";
-            is-control-plane = true;
+            is-control-plane = false;
           }
           {
             ip = "10.64.0.16";
@@ -34,7 +34,7 @@ _: {
           {
             ip = "10.64.0.18";
             hostname = "sephiran";
-            is-control-plane = false;
+            is-control-plane = true;
           }
         ];
       };

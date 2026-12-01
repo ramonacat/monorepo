@@ -15,9 +15,10 @@ _: {
 
       kubernetes = {
         ip = "10.64.0.18";
-        is-control-plane = false;
+        is-control-plane = true;
         host-pod-cidr = "10.65.3.0/24";
       };
     };
+    services.etcd.initialClusterState = "existing";
   };
 }

@@ -7,7 +7,13 @@ helmCharts:
     namespace: kube-system
     version: "1.50.8"
     valuesInline:
-      # TODO make it 2 or 3
-      replicaCount: 1
+      replicaCount: 3
       service:
         clusterIP: 10.80.0.10
+      topologySpreadConstraints:
+        - topologyKey: topology.kubernetes.io/zone
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule

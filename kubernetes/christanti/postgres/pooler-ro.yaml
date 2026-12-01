@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: ro
+spec:
+  cluster:
+    name: main
+  instances: 2
+  pgbouncer:
+    poolMode: session
+  type: ro
