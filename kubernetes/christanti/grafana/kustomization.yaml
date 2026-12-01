@@ -8,7 +8,7 @@ helmCharts:
     version: "14.6.0"
     valuesInline:
       replicas: 2
-      envFromSecret: db-pasword
+      envFromSecret: db-password
       route:
         main:
           enabled: true
