@@ -219,6 +219,8 @@ resource "vault_kubernetes_auth_backend_role" "cert-manager-christanti" {
 }
 
 resource "b2_bucket" "kubernetes-christanti-cloudnative-pg-backups" {
+  provider = b2.eu
+
   bucket_name = "ramona-kubernetes-christanti-postgres-backups"
   bucket_type = "allPrivate"
 

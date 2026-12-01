@@ -16,6 +16,7 @@ spec:
       whenUnsatisfiable: DoNotSchedule
   imageName: ghcr.io/cloudnative-pg/postgresql:18
   minSyncReplicas: 1
+  maxSyncReplicas: 1
   startDelay: 360
   stopDelay: 360
   switchoverDelay: 360
