@@ -52,6 +52,7 @@ helmCharts:
           host: rw.postgres
           name: grafana
           user: grafana
+          migration_locking: "false"
           # password provided in secret
 resources:
   - database.yaml
