@@ -20,7 +20,7 @@
               "bridge": "cni0",
               "isGateway": true,
               "isDefaultGateway": true,
-              "ipMasq": true,
+              "ipMasq": false,
               "ipMasqBackend": "nftables",
               "hairpinMode": true,
               "ipam": {
@@ -54,6 +54,7 @@
           chain postrouting { 
             type nat hook postrouting priority srcnat - 5; policy accept;
 
+            ip saddr ${config.ramona.kubernetes.host-pod-cidr} ip daddr ${config.ramona.kubernetes.host-pod-cidr} return
             ip saddr != 10.0.0.0/8 ip daddr 10.0.0.0/8 snat to ${config.ramona.kubernetes.ip}
           };
         '';
