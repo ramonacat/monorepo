@@ -31,6 +31,9 @@ helmCharts:
           - name: "null"
       grafana:
         enabled: false
+        namespaceOverride: grafana
+        forceDeployDashboards: true
+        forceDeployDatasources: true
       prometheus:
         route:
           main:
