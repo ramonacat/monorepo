@@ -7,3 +7,4 @@ resources:
   - scheduled-backup.yaml
   - pooler-ro.yaml
   - pooler-rw.yaml
+  - password-generator.yaml
