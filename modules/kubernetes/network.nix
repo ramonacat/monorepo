@@ -54,8 +54,11 @@
           chain postrouting { 
             type nat hook postrouting priority srcnat - 5; policy accept;
 
+            ct state established,related accept
             ip saddr ${config.ramona.kubernetes.host-pod-cidr} ip daddr ${config.ramona.kubernetes.host-pod-cidr} return
-            ip saddr != 10.0.0.0/8 ip daddr 10.0.0.0/8 snat to ${config.ramona.kubernetes.ip}
+
+            iifname cni0 ip saddr != 10.0.0.0/8 ip daddr 10.0.0.0/8 snat to ${config.ramona.kubernetes.ip}
+            iifname cni0 ip daddr != 10.0.0.0/8 masquerade
           };
         '';
       };
