@@ -1,0 +1,29 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: main
+spec:
+  configuration:
+    destinationPath: s3://ramona-kubernetes-christanti-postgres-backups/
+    endpointURL: https://s3.eu-central-003.backblazeb2.com
+    s3Credentials:
+      accessKeyId:
+        key: AWS_ACCESS_KEY_ID
+        name: object-store-credentials
+      secretAccessKey:
+        key: AWS_SECRET_ACCESS_KEY
+        name: object-store-credentials
+    wal:
+      compression: zstd
+      encryption: AES256
+      maxParallel: 32
+    data:
+      jobs: 32
+      compression: snappy
+      encryption: AES256
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required

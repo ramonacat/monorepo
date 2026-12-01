@@ -217,3 +217,31 @@ resource "vault_kubernetes_auth_backend_role" "cert-manager-christanti" {
   bound_service_account_namespaces = ["cert-manager"]
   token_policies                   = ["default", vault_policy.cert-self-issue-any-internal.name]
 }
+
+resource "b2_bucket" "kubernetes-christanti-cloudnative-pg-backups" {
+  bucket_name = "ramona-kubernetes-christanti-postgres-backups"
+  bucket_type = "allPrivate"
+
+  lifecycle_rules {
+    file_name_prefix                                       = ""
+    days_from_hiding_to_deleting                           = 1
+    days_from_starting_to_canceling_unfinished_large_files = 1
+  }
+}
+
+resource "b2_application_key" "kubernetes-christanti-cloudnative-pg-backups" {
+  provider = b2.eu
+
+  key_name     = "kubernetes-christanti-cloudnative-pg-backups"
+  capabilities = ["readFiles", "writeFiles"]
+  bucket_ids   = [b2_bucket.kubernetes-christanti-cloudnative-pg-backups.id]
+}
+
+resource "vault_kv_secret_v2" "kubernetes-christanti-cloudnative-pg-backups" {
+  mount = "secrets/kubernetes/christanti"
+  name  = "cloudnative-pg/object-storage"
+  data_json = jsonencode({
+    AWS_ACCESS_KEY_ID     = b2_application_key.kubernetes-christanti-cloudnative-pg-backups.application_key_id
+    AWS_SECRET_ACCESS_KEY = b2_application_key.kubernetes-christanti-cloudnative-pg-backups.application_key
+  })
+}
