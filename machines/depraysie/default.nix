@@ -15,7 +15,7 @@ _: {
 
       kubernetes = {
         ip = "10.64.0.10";
-        is-control-plane = true;
+        is-control-plane = false;
         host-pod-cidr = "10.65.0.0/24";
       };
     };
