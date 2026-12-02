@@ -8,6 +8,8 @@ helmCharts:
     version: "6.1.0"
     valuesInline:
       priorityClassName: infra-base
+      image:
+        pullPolicy: Always
       resources:
         requests:
           cpu: 50m
@@ -15,8 +17,6 @@ helmCharts:
         limits:
           cpu: 100m
           memory: 128Mi
-      podSecurityPolicy:
-        create: true
       configuration:
         rebootCommand: "/run/current-system/sw/bin/systemctl reboot"
         period: "1m0s"

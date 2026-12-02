@@ -391,6 +391,8 @@ helmCharts:
             - hostPIDSet
             - hostPathSet
             - automountServiceAccountToken
+            - insecureCapabilities
+            - linuxHardening
             # it's a DaemonSet...
             - topologySpreadConstraint
         # we have no enforcement yet, so it does not matter
