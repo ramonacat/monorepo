@@ -12,6 +12,13 @@ spec:
         minAvailable: 1
     podTemplate:
       priorityClassName: infra-critical
+      topologySpreadConstraints:
+        - topologyKey: topology.kubernetes.io/zone
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule
     envoyContainer:
       resources:
         limits:

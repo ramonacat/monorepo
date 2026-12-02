@@ -117,6 +117,13 @@ helmCharts:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
           whenUnsatisfiable: DoNotSchedule
+      resources:
+        limits:
+          cpu: 100m
+          memory: 128Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
   - name: trust-manager
     releaseName: trust-manager
     repo: "oci://quay.io/jetstack/charts"

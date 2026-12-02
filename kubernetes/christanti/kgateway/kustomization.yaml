@@ -20,6 +20,8 @@ helmCharts:
         - topologyKey: kubernetes.io/hostname
           maxSkew: 1
           whenUnsatisfiable: DoNotSchedule
+      podDisruptionBudget:
+        minAvailable: 1
       securityContext:
         allowPrivilegeEscalation: false
         runAsNonRoot: true
@@ -27,9 +29,18 @@ helmCharts:
         capabilities:
           drop:
             - ALL
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
       controller:
         replicaCount: 2
         priorityClassName: infra-required
+        image:
+          pullPolicy: Always
 resources:
   - gateway-i/gateway.yaml
   - http-to-https.yaml
