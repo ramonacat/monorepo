@@ -7,6 +7,27 @@ helmCharts:
     namespace: cloudnative-pg
     version: "0.29.2"
     valuesInline:
+      replicaCount: 2
+      priorityClassName: infra-required
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
+      topologySpreadConstraints:
+        - topologyKey: topology.kubernetes.io/zone
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule
+      resources:
+        limits:
+          cpu: 100m
+          memory: 128Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      image:
+        pullPolicy: Always
       config:
         data:
           # make sure the database comes back up quickly after a failover:
@@ -17,3 +38,24 @@ helmCharts:
     repo: "https://cloudnative-pg.github.io/charts"
     namespace: cloudnative-pg
     version: "0.9.0"
+    valuesInline:
+      replicaCount: 2
+      priorityClassName: infra-important
+      resources:
+        limits:
+          cpu: 100m
+          memory: 128Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      topologySpreadConstraints:
+        - topologyKey: topology.kubernetes.io/zone
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule
+      image:
+        pullPolicy: Always
+resources:
+  - barman.pdb.yaml

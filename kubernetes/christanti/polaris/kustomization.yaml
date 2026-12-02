@@ -16,8 +16,12 @@ helmCharts:
             - automountServiceAccountToken
             # trust-manager doesn't have one
             - livenessProbeMissing
-            # we have no enforcement yet, so it does not matter
-            - missingNetworkPolicy
+        - namespace: cloudnative-pg
+          rules:
+            - automountServiceAccountToken
+        # we have no enforcement yet, so it does not matter
+        - rules:
+          - missingNetworkPolicy
 
 resources:
   - http-route.yaml
