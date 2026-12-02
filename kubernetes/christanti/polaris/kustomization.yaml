@@ -284,20 +284,6 @@ helmCharts:
               - notReadOnlyRootFilesystem
 
           - controllerNames:
-              - cert-manager
-              - dns-controller
-              - kubedns
-              - dnsmasq
-              - autoscaler
-              - insights-agent-goldilocks-vpa-install
-              - datadog
-            rules:
-              - cpuRequestsMissing
-              - cpuLimitsMissing
-              - memoryRequestsMissing
-              - memoryLimitsMissing
-
-          - controllerNames:
               - kube2iam
               - kube-flannel-ds
             rules:
@@ -360,6 +346,16 @@ helmCharts:
             - automountServiceAccountToken
             - livenessProbeMissing
             - readinessProbeMissing
+        - namespace: kgateway-system
+          rules:
+            - sensitiveConfigmapContent
+            - livenessProbeMissing
+        - namespace: kgateway-system
+          controllerNames:
+            - kgateway
+          rules:
+            - automountServiceAccountToken
+            - livenessProbeMissing
         # we have no enforcement yet, so it does not matter
         - rules:
           - missingNetworkPolicy

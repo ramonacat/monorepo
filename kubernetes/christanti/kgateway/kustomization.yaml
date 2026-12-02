@@ -12,6 +12,24 @@ helmCharts:
     repo: "oci://cr.kgateway.dev/kgateway-dev/charts/"
     namespace: kgateway-system
     version: "2.5.2"
+    valuesInline:
+      topologySpreadConstraints:
+        - topologyKey: topology.kubernetes.io/zone
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule
+      securityContext:
+        allowPrivilegeEscalation: false
+        runAsNonRoot: true
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      controller:
+        replicaCount: 2
+        priorityClassName: infra-required
 resources:
   - gateway-i/gateway.yaml
   - http-to-https.yaml

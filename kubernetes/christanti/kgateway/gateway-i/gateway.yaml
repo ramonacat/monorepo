@@ -6,7 +6,22 @@ metadata:
 spec:
   kube:
     deployment:
-      replicas: 1
+      replicas: 2
+    podDisruptionBudget:
+      spec:
+        minAvailable: 1
+    podTemplate:
+      priorityClassName: infra-critical
+    envoyContainer:
+      resources:
+        limits:
+          cpu: 200m
+          memory: 128Mi
+        requests:
+          cpu: 100m
+          memory: 64Mi
+      image:
+        pullPolicy: Always
     service:
       type: LoadBalancer
       loadBalancerClass: ramona-internal
