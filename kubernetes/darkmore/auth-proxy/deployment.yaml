@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
       - name: auth-proxy
-        image: code.ramona.fun/ramona/monorepo/auth-proxy:1796134456
+        image: code.ramona.fun/ramona/monorepo/auth-proxy:1796224922
         imagePullPolicy: IfNotPresent
         resources:
           requests:
