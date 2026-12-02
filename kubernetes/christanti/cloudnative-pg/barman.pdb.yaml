@@ -1,7 +1,7 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: cert-manager-webhook-dnsimple
+  name: plugin-barman-cloud
 spec:
   minAvailable: 1
   selector:

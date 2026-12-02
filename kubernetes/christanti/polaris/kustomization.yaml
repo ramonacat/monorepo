@@ -332,6 +332,12 @@ helmCharts:
           rules:
             # this comes from the chart, cannot do much about it
             - metadataAndInstanceMismatched
+        - controllerNames:
+          - trust-manager
+          namespace: cert-manager
+          rules:
+            - automountServiceAccountToken
+            - livenessProbeMissing
         - namespace: cloudnative-pg
           rules:
             - automountServiceAccountToken

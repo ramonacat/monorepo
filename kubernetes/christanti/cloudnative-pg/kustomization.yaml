@@ -9,9 +9,6 @@ helmCharts:
     valuesInline:
       replicaCount: 2
       priorityClassName: infra-required
-      podDisruptionBudget:
-        enabled: true
-        minAvailable: 1
       topologySpreadConstraints:
         - topologyKey: topology.kubernetes.io/zone
           maxSkew: 1
@@ -59,3 +56,4 @@ helmCharts:
         pullPolicy: Always
 resources:
   - barman.pdb.yaml
+  - pdb.yaml
