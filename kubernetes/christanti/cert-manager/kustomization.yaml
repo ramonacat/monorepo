@@ -109,6 +109,8 @@ helmCharts:
       priorityClassName: infra-base
       image:
         pullPolicy: Always
+      defaultPackageImage:
+        pullPolicy: Always
       resources:
         limits:
           cpu: 100m

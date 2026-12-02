@@ -341,6 +341,18 @@ helmCharts:
         - namespace: cloudnative-pg
           rules:
             - automountServiceAccountToken
+        - namespace: external-secrets
+          controllerNames:
+            - external-secrets
+          rules:
+            - automountServiceAccountToken
+        - namespace: external-secrets
+          controllerNames:
+            - external-secrets-cert-controller
+            - external-secrets-webhook
+          rules:
+            - automountServiceAccountToken
+            - metadataAndInstanceMismatched
         # we have no enforcement yet, so it does not matter
         - rules:
           - missingNetworkPolicy

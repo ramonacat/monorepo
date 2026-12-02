@@ -7,11 +7,25 @@ helmCharts:
     namespace: external-secrets
     version: "2.15.0"
     valuesInline:
-      replicaCount: 1
-      # not needed when replicaCount=1, but keeping to avoid fucky wucky when it's increased
+      replicaCount: 2
       leaderElect: true
-      log:
-        level: debug
+      priorityClassName: infra-required
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+      readinessProbe:
+        enabled: true
+      livenessProbe:
+        enabled: true
+      image:
+        pullPolicy: Always
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
       extraEnv:
         - name: SSL_CERT_FILE
           value: /etc/ssl/certs/ca.pem
@@ -22,6 +36,40 @@ helmCharts:
       extraVolumeMounts:
         - mountPath: /etc/ssl/certs/
           name: ca-certs
+      global:
+        topologySpreadConstraints:
+          - topologyKey: topology.kubernetes.io/zone
+            maxSkew: 1
+            whenUnsatisfiable: ScheduleAnyway
+          - topologyKey: kubernetes.io/hostname
+            maxSkew: 1
+            whenUnsatisfiable: DoNotSchedule
+      certController:
+        replicaCount: 2
+        priorityClassName: infra-required
+        podDisruptionBudget:
+          enabled: true
+          minAvailable: 1
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
+      webhook:
+        replicaCount: 2
+        priorityClassName: infra-required
+        podDisruptionBudget:
+          enabled: true
+          minAvailable: 1
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
 resources:
   - rbac.yaml
   - secret-store.yaml
