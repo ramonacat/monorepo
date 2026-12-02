@@ -16,13 +16,39 @@ helmCharts:
           parentRefs:
             - name: gateway-i
               namespace: kgateway-system
+      priorityClassName: infra-important
       podDisruptionBudget:
         minAvailable: 1
       plugins:
         - yesoreyeram-infinity-datasource
+      topologySpreadConstraints:
+        - topologyKey: topology.kubernetes.io/zone
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule
+      resources:
+        limits:
+          cpu: 200m
+          memory: 256Mi
+        requests:
+          cpu: 100m
+          memory: 128Mi
+      image:
+        pullPolicy: Always
       sidecar:
+        imagePullPolicy: Always
+        resources:
+          limits:
+            cpu: 100m
+            memory: 128Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
         dashboards:
           enabled: true
+
         datasources:
           enabled: true
       datasources:

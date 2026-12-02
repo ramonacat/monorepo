@@ -57,6 +57,10 @@ helmCharts:
           limits:
             cpu: 100m
             memory: 128Mi
+        livenessProbe:
+          enabled: true
+        image:
+          pullPolicy: Always
       webhook:
         replicaCount: 2
         priorityClassName: infra-required
@@ -70,6 +74,10 @@ helmCharts:
           limits:
             cpu: 100m
             memory: 128Mi
+        livenessProbe:
+          enabled: true
+        image:
+          pullPolicy: Always
 resources:
   - rbac.yaml
   - secret-store.yaml

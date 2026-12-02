@@ -353,6 +353,13 @@ helmCharts:
           rules:
             - automountServiceAccountToken
             - metadataAndInstanceMismatched
+        - namespace: grafana
+          controllerNames:
+            - grafana
+          rules:
+            - automountServiceAccountToken
+            - livenessProbeMissing
+            - readinessProbeMissing
         # we have no enforcement yet, so it does not matter
         - rules:
           - missingNetworkPolicy
