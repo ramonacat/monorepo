@@ -9,3 +9,26 @@ spec:
   pgbouncer:
     poolMode: session
   type: ro
+  template:
+    spec:
+      containers:
+        - name: bootstrap-controller
+          imagePullPolicy: Always
+        - name: pgbouncer
+          imagePullPolicy: Always
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+            
+      priorityClassName: infra-critical
+      topologySpreadConstraints:
+        - topologyKey: topology.kubernetes.io/zone
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule

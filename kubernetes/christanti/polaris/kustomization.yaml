@@ -392,9 +392,42 @@ helmCharts:
             - hostPathSet
             - automountServiceAccountToken
             - insecureCapabilities
+            - privilegeEscalationAllowed
+            - runAsPrivileged
+            - runAsRootAllowed
             - linuxHardening
             # it's a DaemonSet...
             - topologySpreadConstraint
+        - namespace: local-static-provisioner
+          controllerNames:
+            - local-static-provisioner
+          rules:
+            - automountServiceAccountToken
+            - hostPathSet
+            - runAsRootAllowed
+            - privilegeEscalationAllowed
+            - runAsPrivileged
+            - insecureCapabilities
+            - readinessProbeMissing
+            - notReadOnlyRootFilesystem
+            - linuxHardening
+            # it's a DaemonSet...
+            - topologySpreadConstraint
+        - namespace: polaris
+          controllerNames:
+            - polaris-dashboard
+          rules:
+            - metadataAndInstanceMismatched
+        - namespace: postgres
+          rules:
+            - metadataAndInstanceMismatched
+            - automountServiceAccountToken
+        - namespace: postgres
+          controllerNames:
+            - ro
+            - rw
+          rules:
+            - livenessProbeMissing
         # we have no enforcement yet, so it does not matter
         - rules:
           - missingNetworkPolicy

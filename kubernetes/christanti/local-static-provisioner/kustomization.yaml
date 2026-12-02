@@ -7,7 +7,25 @@ helmCharts:
     namespace: local-static-provisioner
     version: "2.10.0"
     valuesInline:
+      priorityClassName: infra-critical
+      imagePullPolicy: Always
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
       classes:
         - name: main
           hostDir: /var/ramona/kubernetes/volumes/discovery/
           storageClass: true
+      dashboard:
+        priorityClassName: infra-base
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 200m
+            memory: 192Mi
