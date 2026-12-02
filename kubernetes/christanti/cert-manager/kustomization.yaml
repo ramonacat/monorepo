@@ -102,6 +102,11 @@ helmCharts:
     namespace: cert-manager
     version: "v0.26.0"
     valuesInline:
+      replicaCount: 2
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
+      priorityClassName: infra-base
       image:
         pullPolicy: Always
       resources:
@@ -111,6 +116,13 @@ helmCharts:
         requests:
           cpu: 50m
           memory: 64Mi
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
 resources:
   - bundle.yaml
   - dnsimple.pdb.yaml

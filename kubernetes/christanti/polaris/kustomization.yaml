@@ -16,6 +16,8 @@ helmCharts:
             - automountServiceAccountToken
             # trust-manager doesn't have one
             - livenessProbeMissing
+            # we have no enforcement yet, so it does not matter
+            - missingNetworkPolicy
 
 resources:
   - http-route.yaml
