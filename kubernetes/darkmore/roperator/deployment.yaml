@@ -19,7 +19,7 @@ spec:
         - name: forgejo-container-credentials
       containers:
         - name: roperator
-          image: code.ramona.fun/ramona/monorepo/roperator:1796073187
+          image: code.ramona.fun/ramona/monorepo/roperator:1796224922
           imagePullPolicy: IfNotPresent
           volumeMounts:
             - mountPath: /etc/ramona/roperator
