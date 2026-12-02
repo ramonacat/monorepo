@@ -356,6 +356,32 @@ helmCharts:
           rules:
             - automountServiceAccountToken
             - livenessProbeMissing
+        - namespace: kube-prometheus-stack
+          rules:
+            # this comes from the chart, cannot do much about it
+            - metadataAndInstanceMismatched
+        - namespace: kube-prometheus-stack
+          controllerNames:
+            - kube-prometheus-stack-prometheus-node-exporter
+          rules:
+            - hostNetworkSet
+            - hostPIDSet
+            - hostPathSet
+            # it's a DaemonSet...
+            - topologySpreadConstraint
+        - namespace: kube-prometheus-stack
+          controllerNames:
+            - kube-prometheus-stack-kube-state-metrics
+          rules:
+            # this comes from the chart, cannot do much about it
+            - metadataAndInstanceMismatched
+        - namespace: kube-prometheus-stack
+          controllerNames:
+            - kube-prometheus-stack-operator
+          rules:
+            - deploymentMissingReplicas
+            - metadataAndInstanceMismatched
+            - automountServiceAccountToken
         # we have no enforcement yet, so it does not matter
         - rules:
           - missingNetworkPolicy
