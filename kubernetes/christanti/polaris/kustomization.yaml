@@ -375,6 +375,7 @@ helmCharts:
           rules:
             # this comes from the chart, cannot do much about it
             - metadataAndInstanceMismatched
+            - automountServiceAccountToken
         - namespace: kube-prometheus-stack
           controllerNames:
             - kube-prometheus-stack-operator
@@ -382,6 +383,16 @@ helmCharts:
             - deploymentMissingReplicas
             - metadataAndInstanceMismatched
             - automountServiceAccountToken
+            - topologySpreadConstraint
+        - namespace: kured
+          controllerNames:
+            - kured
+          rules:
+            - hostPIDSet
+            - hostPathSet
+            - automountServiceAccountToken
+            # it's a DaemonSet...
+            - topologySpreadConstraint
         # we have no enforcement yet, so it does not matter
         - rules:
           - missingNetworkPolicy

@@ -7,7 +7,10 @@ helmCharts:
     namespace: kube-system
     version: "1.50.8"
     valuesInline:
-      replicaCount: 3
+      replicaCount: 4
+      priorityClassName: infra-critical
+      podDisruptionBudget:
+        minAvailable: 2
       service:
         clusterIP: 10.80.0.10
       topologySpreadConstraints:
@@ -17,3 +20,5 @@ helmCharts:
         - topologyKey: kubernetes.io/hostname
           maxSkew: 1
           whenUnsatisfiable: DoNotSchedule
+      image:
+        pullPolicy: Always

@@ -7,6 +7,16 @@ helmCharts:
     namespace: kured
     version: "6.1.0"
     valuesInline:
+      priorityClassName: infra-base
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+      podSecurityPolicy:
+        create: true
       configuration:
         rebootCommand: "/run/current-system/sw/bin/systemctl reboot"
         period: "1m0s"
