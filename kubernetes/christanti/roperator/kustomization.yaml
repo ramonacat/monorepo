@@ -4,3 +4,4 @@ resources:
   - config-map.yaml
   - deployment.yaml
   - rbac.yaml
+  - pdr.yaml

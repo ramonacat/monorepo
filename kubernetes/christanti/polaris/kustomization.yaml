@@ -7,6 +7,14 @@ helmCharts:
     version: "6.0.1"
     namespace: polaris
     valuesInline:
+      priorityClassName: infra-base
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
       # default config from: https://github.com/FairwindsOps/polaris/blob/7689ced3f1c1fd67735a7b6d6059fde9ed34291c/pkg/config/default.yaml
       config:
         checks:
@@ -428,6 +436,14 @@ helmCharts:
             - rw
           rules:
             - livenessProbeMissing
+        - namespace: rccm
+          controllerNames:
+            - rccm
+          rules:
+            - automountServiceAccountToken
+            # TODO add the actual probes?
+            - livenessProbeMissing
+            - readinessProbeMissing
         # we have no enforcement yet, so it does not matter
         - rules:
           - missingNetworkPolicy
