@@ -1,6 +1,7 @@
 use futures::StreamExt;
 use std::{sync::Arc, time::Duration};
 use tokio::sync::Notify;
+use uuid::Uuid;
 
 use k8s_openapi::{
     api::core::v1::{PortStatus, Service},
@@ -41,7 +42,57 @@ fn error_policy(_service: Arc<Service>, _error: &Error, _data: Arc<Data>) -> Act
     Action::requeue(Duration::from_secs(5))
 }
 
-const ANNOTATION_LOAD_BALANCER_ID: &str = "kube.names.ramona.fun/load-balancer-id";
+const LEGACY_ANNOTATION_LOAD_BALANCER_ID: &str = "kube.names.ramona.fun/load-balancer-id";
+const ANNOTATION_LOAD_BALANCER_ID: &str = "load-balancer.ramona.fun/load-balancer-id";
+
+async fn patch_id_annotation(id: Uuid, api: &Api<Service>, service: &Service) -> Result<(), Error> {
+    api.patch(
+        service.name().unwrap().as_ref(),
+        &PatchParams::apply("roperator"),
+        &Patch::Apply(json!({
+            "apiVersion": "v1",
+            "kind": "Service",
+            "metadata": {
+                "annotations": {
+                    ANNOTATION_LOAD_BALANCER_ID: id
+                }
+            }
+        })),
+    )
+    .await
+    .map_err(Error::FailedToPatchService)?;
+
+    Ok(())
+}
+
+async fn ensure_id(api: &Api<Service>, service: &Service) -> Result<Uuid, Error> {
+    let uuid: uuid::Uuid;
+    if let Some(id) = service.metadata.annotations.as_ref().and_then(|x| {
+        x.get(ANNOTATION_LOAD_BALANCER_ID)
+            .or_else(|| x.get(LEGACY_ANNOTATION_LOAD_BALANCER_ID))
+    }) {
+        uuid = id.parse().map_err(Error::InvalidBalancerId)?;
+
+        if service
+            .metadata
+            .annotations
+            .as_ref()
+            .and_then(|x| x.get(ANNOTATION_LOAD_BALANCER_ID))
+            .is_none()
+        {
+            patch_id_annotation(uuid, api, service).await?;
+        }
+    } else {
+        uuid = uuid::Uuid::now_v7();
+
+        patch_id_annotation(uuid, api, service).await?;
+    }
+
+    Ok(uuid)
+}
+
+const LB_CLASS_INTERNAL: &str = "ramona-internal";
+const LB_CLASS_EXTERNAL: &str = "ramona-external";
 
 #[tracing::instrument(skip_all, fields(service))]
 async fn reconcile(service: Arc<Service>, data: Arc<Data>) -> Result<Action, Error> {
@@ -51,44 +102,37 @@ async fn reconcile(service: Arc<Service>, data: Arc<Data>) -> Result<Action, Err
 
     let spec = service.spec.as_ref().unwrap();
 
+    let Some(load_balancer_class) = spec.load_balancer_class.as_deref() else {
+        debug!("no load balancer class is set, ignoring...");
+
+        return Ok(action_requeue);
+    };
+
     if spec.type_.as_deref() != Some("LoadBalancer")
-        || spec.load_balancer_class.as_deref() != Some("ramona-internal")
+        || (load_balancer_class != LB_CLASS_INTERNAL && load_balancer_class != LB_CLASS_EXTERNAL)
     {
         debug!("ignoring, type or class not matching");
 
         return Ok(action_requeue);
     }
 
+    let config: Config = rlib::config::load().map_err(Error::FailedToReadConfig)?;
+
+    let host_group_id = if load_balancer_class == LB_CLASS_INTERNAL {
+        config.host_group_id
+    } else if load_balancer_class == LB_CLASS_EXTERNAL
+        && let Some(host_group_id) = config.public_host_group_id
+    {
+        host_group_id
+    } else {
+        warn!("load balancer class is external, but public_host_group_id is not set");
+
+        return Ok(action_requeue);
+    };
+
     let api: Api<Service> = Api::namespaced(data.client.clone(), &service.namespace().unwrap());
 
-    let uuid: uuid::Uuid;
-    if let Some(id) = service
-        .metadata
-        .annotations
-        .as_ref()
-        .and_then(|x| x.get(ANNOTATION_LOAD_BALANCER_ID))
-    {
-        uuid = id.parse().map_err(Error::InvalidBalancerId)?;
-    } else {
-        uuid = uuid::Uuid::now_v7();
-        api.patch(
-            service.name().unwrap().as_ref(),
-            &PatchParams::apply("roperator"),
-            &Patch::Apply(json!({
-                "apiVersion": "v1",
-                "kind": "Service",
-                "metadata": {
-                    "annotations": {
-                        ANNOTATION_LOAD_BALANCER_ID: uuid
-                    }
-                }
-            })),
-        )
-        .await
-        .map_err(Error::FailedToPatchService)?;
-    }
-
-    let config: Config = rlib::config::load().map_err(Error::FailedToReadConfig)?;
+    let uuid = ensure_id(&api, &service).await?;
 
     let spec_ports = spec.ports.clone().unwrap_or_default();
     let ports = spec_ports.iter().filter_map(|service_port| {
@@ -102,7 +146,7 @@ async fn reconcile(service: Arc<Service>, data: Arc<Data>) -> Result<Action, Err
             Some(x) if x == "TCP" => ServiceProtocol::Tcp,
             Some(x) if x == "UDP" => ServiceProtocol::Udp,
             _ => {
-                warn!(?service, ?service_port, "unsuportted protocol");
+                warn!(?service, ?service_port, "unsupported protocol");
                 return None;
             }
         };
@@ -117,7 +161,7 @@ async fn reconcile(service: Arc<Service>, data: Arc<Data>) -> Result<Action, Err
     let ports: Vec<_> = ports.collect();
     let load_balancer_ip = data
         .ras_client
-        .upsert_load_balancer(uuid, config.host_group_id, ports.clone())
+        .upsert_load_balancer(uuid, host_group_id, ports.clone())
         .await
         .map_err(Error::FailedToUpdateRas)?
         .ip_address;
