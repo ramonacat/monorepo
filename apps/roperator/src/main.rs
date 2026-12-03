@@ -77,6 +77,7 @@ async fn main() {
     loop {
         tokio::select! {
             () = start.notified() => {},
+            () = shutdown.notified() => { info!("shutdown requested"); break; },
             _ = tokio::signal::ctrl_c() => { info!("termination signal received"); break; }
         };
 
