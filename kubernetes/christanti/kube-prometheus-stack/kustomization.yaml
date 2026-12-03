@@ -35,17 +35,7 @@ helmCharts:
         forceDeployDashboards: true
         forceDeployDatasources: true
       prometheusOperator:
-        podDisruptionBudget:
-          enabled: true
-          minAvailable: 1
         priorityClassName: infra-important
-        topologySpreadConstraints:
-          - topologyKey: topology.kubernetes.io/zone
-            maxSkew: 1
-            whenUnsatisfiable: ScheduleAnyway
-          - topologyKey: kubernetes.io/hostname
-            maxSkew: 1
-            whenUnsatisfiable: DoNotSchedule
         resources:
           requests:
             cpu: 50m

@@ -393,6 +393,7 @@ helmCharts:
             - metadataAndInstanceMismatched
             - automountServiceAccountToken
             - topologySpreadConstraint
+            - missingPodDisruptionBudget
         - namespace: kured
           controllerNames:
             - kured
