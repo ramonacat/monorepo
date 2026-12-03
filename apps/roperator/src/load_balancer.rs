@@ -1,5 +1,6 @@
 use futures::StreamExt;
 use std::{sync::Arc, time::Duration};
+use tokio::sync::Notify;
 
 use k8s_openapi::{
     api::core::v1::{PortStatus, Service},
@@ -153,10 +154,11 @@ async fn reconcile(service: Arc<Service>, data: Arc<Data>) -> Result<Action, Err
     Ok(action_requeue)
 }
 
-pub async fn controller(ras_client: RasClient, client: Client) {
+pub async fn controller(ras_client: RasClient, client: Client, shutdown: Arc<Notify>) {
     let api: Api<Service> = Api::all(client.clone());
 
     Controller::new(api, watcher::Config::default())
+        .graceful_shutdown_on(async move { shutdown.notified().await })
         .shutdown_on_signal()
         .run(
             reconcile,
