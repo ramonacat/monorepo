@@ -4,9 +4,10 @@ _: {
 
     ../../modules/kubernetes-christanti
 
+    ./networking
+
     ./disko.nix
     ./hardware.nix
-    ./networking.nix
   ];
   config = {
     ramona = {

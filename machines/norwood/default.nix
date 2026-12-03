@@ -4,14 +4,16 @@ _: {
 
     ../../modules/kubernetes-christanti
 
+    ./networking
+
     ./disko.nix
     ./hardware.nix
-    ./networking.nix
   ];
   config = {
     ramona = {
       machine.location = "contabo-eu";
       home-subnet = "10.64.0.17/32";
+      host-group-names = [ "kubernetes/christanti/public" ];
 
       kubernetes = {
         ip = "10.64.0.17";
