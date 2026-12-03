@@ -17,6 +17,7 @@ rules:
       - coordination.k8s.io
     resources:
       - leases
+      - 'leases/*'
     verbs:
       - create
       - get
