@@ -57,6 +57,8 @@ spec:
           - mountPath: /etc/ssl/certs/
             name: ca-certs
         securityContext:
+          runAsUser: 4009
+          runAsGroup: 4009
           runAsNonRoot: true
           allowPrivilegeEscalation: false
           capabilities:
