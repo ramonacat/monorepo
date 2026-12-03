@@ -17,6 +17,7 @@ use rlib::ras_client::{RasClient, RasConnectionConfig};
 #[derive(Debug, Deserialize)]
 struct Config {
     host_group_id: Uuid,
+    public_host_group_id: Option<Uuid>,
     dns_zones: Vec<String>,
 }
 
