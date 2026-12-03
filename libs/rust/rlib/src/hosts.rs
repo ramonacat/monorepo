@@ -82,6 +82,7 @@ pub struct PostHostStateRequest {
     pub group_names: Vec<String>,
     pub region: String,
     pub zone: String,
+    pub roles: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

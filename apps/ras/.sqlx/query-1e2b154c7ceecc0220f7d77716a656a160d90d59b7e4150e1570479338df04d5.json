@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT \n            whl.host_id as left_id, \n            whr.host_id as right_id\n        FROM wireguard_host whl\n        CROSS JOIN wireguard_host whr\n        WHERE whl.host_id != whr.host_id\n    ",
+  "query": "\n        SELECT \n            whl.host_id as left_id, \n            whr.host_id as right_id\n        FROM wireguard_host whl\n        CROSS JOIN wireguard_host whr\n        INNER JOIN host hl ON hl.id = whl.host_id\n        INNER JOIN host hr ON hr.id = whr.host_id\n        WHERE whl.host_id != whr.host_id\n            AND ARRAY['wireguard', 'router'] <@ hl.roles\n            AND ARRAY['wireguard', 'router'] <@ hr.roles",
   "describe": {
     "columns": [
       {
@@ -34,5 +34,5 @@
       false
     ]
   },
-  "hash": "7524aec6f961fd7725f50403cce202ff97313c27ac47e8eced13669120f8962e"
+  "hash": "1e2b154c7ceecc0220f7d77716a656a160d90d59b7e4150e1570479338df04d5"
 }

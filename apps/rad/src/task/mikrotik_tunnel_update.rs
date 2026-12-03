@@ -233,6 +233,7 @@ async fn update_state(
                 group_names: vec![],
                 region: "home".to_string(),
                 zone: "az1".to_string(),
+                roles: vec!["router".to_string(), "wireguard".to_string()],
             },
         )
         .await?;

@@ -84,6 +84,7 @@ pub struct Configuration {
     pub home_subnet: IpNet,
     pub region: String,
     pub zone: String,
+    pub roles: Vec<String>,
 }
 
 impl Configuration {

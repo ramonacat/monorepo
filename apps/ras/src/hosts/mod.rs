@@ -94,7 +94,15 @@ pub async fn post_host_state(
                     update_wireguard(tx, &hostname, networking.wireguard).await?;
 
                     if let Some(main_ip) = networking.main_ip {
-                        update_host(tx, &hostname, main_ip, &request.region, &request.zone).await?;
+                        update_host(
+                            tx,
+                            &hostname,
+                            main_ip,
+                            &request.region,
+                            &request.zone,
+                            &request.roles,
+                        )
+                        .await?;
                     }
                 }
 
