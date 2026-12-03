@@ -102,8 +102,11 @@ async fn reconcile_tunnels(tx: &mut Transaction<'_, Postgres>) -> anyhow::Result
             whr.host_id as right_id
         FROM wireguard_host whl
         CROSS JOIN wireguard_host whr
+        INNER JOIN host hl ON hl.id = whl.host_id
+        INNER JOIN host hr ON hr.id = whr.host_id
         WHERE whl.host_id != whr.host_id
-    "
+            AND ARRAY['wireguard', 'router'] <@ hl.roles
+            AND ARRAY['wireguard', 'router'] <@ hr.roles"
     )
     .fetch_all(&mut **tx)
     .await?

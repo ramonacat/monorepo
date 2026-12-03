@@ -176,6 +176,7 @@
               home_subnet = config.ramona.home-subnet;
               region = config.ramona.machine.location;
               zone = "az1";
+              roles = config.ramona.machine.roles;
             }
             // (
               if !config.ramona.router.enabled then
@@ -269,5 +270,8 @@
         }
       ];
     };
+    ramona.machine.roles =
+      (if config.ramona.router.enabled then [ "router" ] else [ ])
+      ++ (if config.ramona.wireguard.enabled then [ "wireguard" ] else [ ]);
   };
 }

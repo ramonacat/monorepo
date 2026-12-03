@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE host SET main_ip=$1, region=$2, zone=$3 WHERE name=$4",
+  "query": "UPDATE host SET main_ip=$1, region=$2, zone=$3, roles=$4 WHERE name=$5",
   "describe": {
     "columns": [],
     "parameters": {
@@ -8,10 +8,11 @@
         "Inet",
         "Text",
         "Text",
+        "TextArray",
         "Text"
       ]
     },
     "nullable": []
   },
-  "hash": "18448a2fd17b64bc8b216a72c7c2210eb5e015d37b538be122b078ec8f0bc9a8"
+  "hash": "031b31f4d7d46aadbc92ee414031177a95f0640ff4510c19477bf412734eb0e3"
 }

@@ -38,6 +38,7 @@ impl Task for HostStateUpdate {
             group_names: context.config.host_group_names.clone(),
             region: context.config.region.clone(),
             zone: context.config.zone.clone(),
+            roles: context.config.roles.clone(),
         };
 
         ras_client

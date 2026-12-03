@@ -45,12 +45,14 @@ pub async fn update_host(
     main_ip: IpNet,
     region: &str,
     zone: &str,
+    roles: &[String],
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
-        "UPDATE host SET main_ip=$1, region=$2, zone=$3 WHERE name=$4",
+        "UPDATE host SET main_ip=$1, region=$2, zone=$3, roles=$4 WHERE name=$5",
         main_ip,
         region,
         zone,
+        roles,
         hostname.first_label()
     )
     .execute(&mut **tx)

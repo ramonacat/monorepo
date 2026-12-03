@@ -8,7 +8,10 @@
     ramona.machine = {
       type = "server";
       hasPublicIP = false;
-      roles = [ "private" ];
+      roles = [
+        "private"
+        "server"
+      ];
       tailscale-tags = [
         "tag:server"
         "tag:server-private"
