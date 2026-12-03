@@ -9,6 +9,7 @@ use kube::{
 };
 use rlib::ras_client::RasClient;
 use thiserror::Error;
+use tokio::sync::Notify;
 use tracing::{debug, error, info};
 
 struct Data {}
@@ -148,10 +149,11 @@ async fn upsert_records(
 
 const ANNOTATION_HOSTNAME: &str = "dns.ramona.fun/hostname";
 
-async fn service_controller(ras_client: RasClient, client: Client) {
+async fn service_controller(ras_client: RasClient, client: Client, shutdown: Arc<Notify>) {
     let api: Api<Service> = Api::all(client.clone());
 
     Controller::new(api, watcher::Config::default())
+        .graceful_shutdown_on(async move { shutdown.notified().await })
         .shutdown_on_signal()
         .run(
             |service, _data| {
@@ -219,10 +221,11 @@ async fn service_controller(ras_client: RasClient, client: Client) {
         .await;
 }
 
-async fn tls_route_controller(ras_client: RasClient, client: Client) {
+async fn tls_route_controller(ras_client: RasClient, client: Client, shutdown: Arc<Notify>) {
     let api: Api<gateway_api::tlsroutes::TlsRoute> = Api::all(client.clone());
 
     Controller::new(api, watcher::Config::default())
+        .graceful_shutdown_on(async move { shutdown.notified().await })
         .shutdown_on_signal()
         .run(
             |route, _data| {
@@ -287,10 +290,11 @@ async fn tls_route_controller(ras_client: RasClient, client: Client) {
         .await;
 }
 
-async fn http_route_controller(ras_client: RasClient, client: Client) {
+async fn http_route_controller(ras_client: RasClient, client: Client, shutdown: Arc<Notify>) {
     let api: Api<gateway_api::httproutes::HttpRoute> = Api::all(client.clone());
 
     Controller::new(api, watcher::Config::default())
+        .graceful_shutdown_on(async move { shutdown.notified().await })
         .shutdown_on_signal()
         .run(
             |route, _data| {
@@ -358,10 +362,10 @@ async fn http_route_controller(ras_client: RasClient, client: Client) {
         .await;
 }
 
-pub async fn controller(ras_client: RasClient, client: Client) {
+pub async fn controller(ras_client: RasClient, client: Client, shutdown: Arc<Notify>) {
     tokio::join!(
-        http_route_controller(ras_client.clone(), client.clone()),
-        tls_route_controller(ras_client.clone(), client.clone()),
-        service_controller(ras_client, client)
+        http_route_controller(ras_client.clone(), client.clone(), shutdown.clone()),
+        tls_route_controller(ras_client.clone(), client.clone(), shutdown.clone()),
+        service_controller(ras_client, client, shutdown)
     );
 }

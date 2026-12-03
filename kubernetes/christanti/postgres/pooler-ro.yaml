@@ -11,9 +11,10 @@ spec:
   type: ro
   template:
     spec:
-      containers:
+      initContainers:
         - name: bootstrap-controller
           imagePullPolicy: Always
+      containers:
         - name: pgbouncer
           imagePullPolicy: Always
           resources:
