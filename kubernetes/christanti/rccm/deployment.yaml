@@ -35,6 +35,13 @@ spec:
       imagePullSecrets:
         - name: forgejo-container-credentials
       dnsPolicy: Default
+      resources:
+        requests:
+          cpu: 50m
+          memory: 100Mi
+        limits:
+          cpu: 100m
+          memory: 100Mi
       containers:
       - name: rccm
         image: code.ramona.fun/ramona/monorepo/rccm:1796066526
@@ -42,13 +49,6 @@ spec:
         env:
           - name: SSL_CERT_FILE
             value: /etc/ssl/certs/ca.pem
-        resources:
-          requests:
-            cpu: 100m
-            memory: 100Mi
-          limits:
-            cpu: 100m
-            memory: 100Mi
         args:
           - /bin/rccm
           - --cloud-provider=ramona
@@ -63,17 +63,8 @@ spec:
             drop:
               - ALL
           readOnlyRootFilesystem: true
-      resources:
-        requests:
-          memory: 64Mi
-          cpu: 50m
-        limits:
-          memory: 128Mi
-          cpu: 100m
       volumes:
         - name: ca-certs
           configMap:
             name: ca-certs
       restartPolicy: Always
----
-
