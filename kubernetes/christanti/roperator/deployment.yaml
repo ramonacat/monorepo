@@ -9,7 +9,7 @@ spec:
   selector:
     matchLabels:
       app: roperator
-  replicas: 1
+  replicas: 2
   template:
     metadata:
       labels:
