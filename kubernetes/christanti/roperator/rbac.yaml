@@ -2,7 +2,6 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: roperator
-  namespace: roperator
 rules:
   - apiGroups: ['']
     resources: ['services', 'services/status']
@@ -17,8 +16,6 @@ rules:
       - coordination.k8s.io
     resources:
       - leases
-    resourceNames:
-      - '*'
     verbs:
       - create
       - get
@@ -37,4 +34,4 @@ subjects:
 roleRef:
   kind: ClusterRole
   name: roperator
-  apiGroup: ''
+  apiGroup: 'rbac.authorization.k8s.io'
