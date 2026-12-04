@@ -34,8 +34,8 @@ async fn main() {
         client.clone(),
         client.default_namespace(),
         kube_leader_election::LeaseLockParams {
-            lease_name: "ramona/roperator-lock".to_string(),
-            holder_id: "ramona/roperator".to_string(),
+            lease_name: "roperator-lock".to_string(),
+            holder_id: "roperator".to_string(),
             lease_ttl: Duration::from_secs(10),
         },
     );

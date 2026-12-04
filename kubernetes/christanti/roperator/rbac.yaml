@@ -17,7 +17,7 @@ rules:
     resources:
       - leases
     resourceNames:
-      - ramona/roperator-lock
+      - roperator-lock
     verbs:
       - create
       - get
