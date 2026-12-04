@@ -16,8 +16,6 @@ rules:
       - coordination.k8s.io
     resources:
       - leases
-    resourceNames:
-      - roperator-lock
     verbs:
       - create
       - get
