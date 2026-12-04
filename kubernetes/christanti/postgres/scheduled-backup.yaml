@@ -9,3 +9,7 @@ spec:
   immediate: true
   method: plugin
   schedule: "0 0 0 * * *"
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+
