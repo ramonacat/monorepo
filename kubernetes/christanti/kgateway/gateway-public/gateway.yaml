@@ -89,4 +89,4 @@ spec:
         mode: Terminate
         certificateRefs:
           - kind: Secret
-            name: wildcard-i-ramona-fun
+            name: wildcard-ramona-fun

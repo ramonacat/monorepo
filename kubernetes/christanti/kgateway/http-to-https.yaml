@@ -10,6 +10,11 @@ spec:
       sectionName: http
       group: gateway.networking.k8s.io
       kind: Gateway
+    - name: gateway-public
+      namespace: kgateway-system
+      sectionName: http
+      group: gateway.networking.k8s.io
+      kind: Gateway
   rules:
     - filters:
         - type: RequestRedirect
