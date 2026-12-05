@@ -43,5 +43,6 @@ helmCharts:
           pullPolicy: Always
 resources:
   - gateway-i/gateway.yaml
+  - gateway-public/gateway.yaml
   - http-to-https.yaml
   - namespace.yaml
