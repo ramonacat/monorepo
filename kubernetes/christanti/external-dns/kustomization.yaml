@@ -19,6 +19,7 @@ helmCharts:
         - i.ramona.fun
       policy: sync
       enableGatewayListenerSets: true
+      txtOwnerId: christanti
       provider:
         name: dnsimple
       env:
