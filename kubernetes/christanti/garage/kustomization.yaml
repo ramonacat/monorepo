@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+helmCharts:
+  - name: garage
+    releaseName: garage
+    repo: ""
+    namespace: garage
+    version: ""
+    valuesInline:
+      garage:
+        s3:
+          api:
+            rootDomain: ".s3.ramona.fun"
+          web:
+            rootDomain: ".s3-web.ramona.fun"
+      persistence:
+        meta:
+          storageClass: main
+          size: 1Gi
+        data:
+          storageClass: main
+          size: 8Gi
+      deployment:
+        replicaCount: 4
+      image:
+        pullPolicy: Always
+      resources:
+        limits:
+          cpu: 100m
+          memory: 512Mi
+        requests:
+          cpu: 50m
+          memory: 256Mi
+resources:
+  - http-route.yaml
