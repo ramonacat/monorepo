@@ -22,10 +22,10 @@ helmCharts:
       provider:
         name: dnsimple
       env:
-        name: DNSIMPLE_OAUTH
-        vauleFrom:
-          secretKeyRef:
-            name: dnsimple-token
-            key: token
+        - name: DNSIMPLE_OAUTH
+          valueFrom:
+            secretKeyRef:
+              name: dnsimple-token
+              key: token
 resources:
   - secret.yaml
