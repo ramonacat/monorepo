@@ -25,7 +25,7 @@ spec:
         - name: forgejo-container-credentials
       containers:
       - name: rdns
-        image: code.ramona.fun/ramona/monorepo/rdns:1796224922
+        image: code.ramona.fun/ramona/monorepo/rdns:1796353437
         imagePullPolicy: IfNotPresent
         resources:
           requests:
