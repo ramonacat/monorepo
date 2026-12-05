@@ -3,9 +3,9 @@ kind: Kustomization
 helmCharts:
   - name: garage
     releaseName: garage
-    repo: ""
+    repo: "https://garagehq.deuxfleurs.fr/_helm"
     namespace: garage
-    version: ""
+    version: "0.10.7"
     valuesInline:
       garage:
         s3:
