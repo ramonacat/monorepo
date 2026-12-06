@@ -46,6 +46,8 @@
               type nat hook postrouting priority srcnat; policy accept;
 
               ip saddr ${config.ramona.kubernetes.host-pod-cidr} ip daddr ${config.ramona.kubernetes.host-pod-cidr} counter accept
+              # do not let nftables masquerade when using the main ip of the node, otherwise this can lead to confusion about the source ip in case of services, which don't have a real route
+              ip saddr == ${config.ramona.kubernetes.ip} ip daddr 10.0.0.0/8 snat to ${config.ramona.kubernetes.ip}
               ip saddr ${config.ramona.kubernetes.host-pod-cidr} ip daddr 10.0.0.0/8 counter accept
 
               ip saddr ${config.ramona.kubernetes.host-pod-cidr} ip daddr != 224.0.0.0/4 counter masquerade

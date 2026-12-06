@@ -14,6 +14,8 @@
       sysstat
       conntrack-tools
       tshark
+      net-tools
+      dig
 
       ramona.r
     ];

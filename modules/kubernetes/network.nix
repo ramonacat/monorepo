@@ -60,7 +60,6 @@
             ip saddr != 10.0.0.0/8 ip daddr 10.0.0.0/8 snat to ${config.ramona.kubernetes.ip}
             # do not let nftables masquerade when using the main ip of the node, otherwise this can lead to confusion about the source ip in case of services, which don't have a real route
             ip saddr == ${config.ramona.kubernetes.ip} ip daddr 10.0.0.0/8 snat to ${config.ramona.kubernetes.ip}
-
             iifname cni0 ip daddr != 10.0.0.0/8 masquerade
           };
         '';

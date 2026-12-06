@@ -243,13 +243,17 @@
         RestartSec = "10s";
         Restart = "on-failure";
         ExecStart = "${pkgs.ramona.rad}/bin/rad";
-        AmbientCapabilities = "CAP_NET_RAW CAP_NET_ADMIN";
-        CapabilityBoundingSet = "CAP_NET_RAW CAP_NET_ADMIN";
+        AmbientCapabilities = "CAP_NET_RAW CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
+        CapabilityBoundingSet = "CAP_NET_RAW CAP_NET_ADMIN CAP_NET_BIND_SERVICE";
       };
       path = [ pkgs.nftables ];
     };
     networking.firewall = {
       allowedUDPPorts = lib.mkIf config.ramona.wireguard.enabled config.ramona.wireguard.available_ports;
+      extraInputRules = ''
+        ct mark and 1 == 1 accept
+        meta mark and 1 == 1 ct mark set ct mark or 1 accept
+      '';
     };
     ramona.router = {
       interfaces = [
