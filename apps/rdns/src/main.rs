@@ -44,6 +44,8 @@ struct NsdConfig<'a> {
 struct Config {
     nameserver: String,
     nameserver_contact: String,
+    #[serde(default)]
+    use_lb_for_ras: bool,
 }
 
 const NSD_CONFIG_PATH: &str = "/var/ramona/nsd.conf";
@@ -56,14 +58,19 @@ async fn main() {
         .install_default()
         .unwrap();
 
-    let ras_client = RasClient::new(RasConnectionConfig::KubernetesUnencrypted).unwrap();
-
     let mut last_serial: HashMap<Uuid, u32> = HashMap::new();
     let mut nsd_process = None;
 
     let mut ctrl_c = Box::pin(ctrl_c());
     loop {
         let config: Config = config::load().unwrap();
+        let ras_client = RasClient::new(if config.use_lb_for_ras {
+            RasConnectionConfig::LocalLBUnencrypted
+        } else {
+            RasConnectionConfig::KubernetesUnencrypted
+        })
+        .unwrap();
+
         let zones = ras_client.get_all_dns_zones().await.unwrap();
         let mut config_zones = vec![];
         let mut zone_updated = false;

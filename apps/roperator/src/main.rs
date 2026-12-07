@@ -81,7 +81,7 @@ async fn main() {
             _ = tokio::signal::ctrl_c() => { info!("termination signal received"); break; }
         };
 
-        let ras_client = RasClient::new(RasConnectionConfig::LocalUnencrypted).unwrap();
+        let ras_client = RasClient::new(RasConnectionConfig::LocalUnauthenticated).unwrap();
 
         let lb_controller =
             load_balancer::controller(ras_client.clone(), client.clone(), shutdown.clone());

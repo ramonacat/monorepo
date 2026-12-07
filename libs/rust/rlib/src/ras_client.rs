@@ -20,11 +20,13 @@ use crate::{
     hosts::{Hostname, PostHostStateRequest},
 };
 
+#[derive(Debug)]
 pub enum RasConnectionConfig {
     MTls(HostIdentity),
     // TODO this shouldn't really exist, it should always be over https and even internal services
     // should use some form of auth
-    LocalUnencrypted,
+    LocalUnauthenticated,
+    LocalLBUnencrypted,
     KubernetesUnencrypted,
 }
 
@@ -54,7 +56,8 @@ impl RasClient {
 
                 Url::parse("https://ras.ramona.fun:1443")?
             }
-            RasConnectionConfig::LocalUnencrypted => Url::parse("https://ras.i.ramona.fun")?,
+            RasConnectionConfig::LocalUnauthenticated => Url::parse("https://ras.i.ramona.fun")?,
+            RasConnectionConfig::LocalLBUnencrypted => Url::parse("http://10.254.0.4")?,
             RasConnectionConfig::KubernetesUnencrypted => Url::parse("http://ras.ras")?,
         };
         client_builder = client_builder.default_headers(headers);
