@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rdns
+  labels:
+    app: rdns
+spec:
+  selector:
+    matchLabels:
+      app: rdns
+  replicas: 2
+  strategy:
+    rollingUpdate:
+      maxSurge: 50%
+      maxUnavailable: 50%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container: rdns
+      labels:
+        app: rdns
+    spec:
+      imagePullSecrets:
+        - name: forgejo-container-credentials
+      containers:
+      - name: rdns
+        image: code.ramona.fun/ramona/monorepo/rdns:1796682026
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 25m
+            memory: 15Mi
+          limits:
+            cpu: 100m
+            memory: 100Mi
+        livenessProbe:
+          tcpSocket:
+            port: 53
+        readinessProbe:
+          tcpSocket:
+            port: 53
+        ports:
+        - containerPort: 53
+          name: dns-tcp
+        - containerPort: 53
+          protocol: UDP
+          name: dns-udp
+        volumeMounts:
+          - mountPath: /etc/ramona/rdns/
+            name: config
+        env:
+          - name: RAMONA_CONFIG_PATH
+            value: /etc/ramona/rdns/config.json
+      volumes:
+        - name: config
+          configMap:
+            name: config
+      restartPolicy: Always

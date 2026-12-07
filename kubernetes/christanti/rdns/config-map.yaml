@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: config
+data:
+  config.json: |-
+    {
+      "nameserver": "ns.i.ramona.fun.",
+      "nameserver_contact": "ramona.luczkiewi.cz.",
+      "use_lb_for_ras": true
+    }
