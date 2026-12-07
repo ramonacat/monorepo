@@ -1,7 +1,7 @@
-use std::{collections::HashMap, net::SocketAddr};
+use std::collections::HashMap;
 
 use ipnet::IpNet;
-use rlib::hosts::Hostname;
+use rlib::{hosts::Hostname, networking::Endpoint};
 use tokio::io::{AsyncRead, AsyncWrite};
 
 use crate::mikrotik::Connection;
@@ -162,7 +162,7 @@ impl<T: Unpin + AsyncWrite + AsyncRead> Api<T> {
         id: &str,
         name: &str,
         public_key: &str,
-        endpoint: Option<SocketAddr>,
+        endpoint: Option<Endpoint>,
         allowed_addresses: &str,
         persistent_keepalive: &str,
     ) -> anyhow::Result<()> {
@@ -177,7 +177,7 @@ impl<T: Unpin + AsyncWrite + AsyncRead> Api<T> {
 
         let (ip, port);
         if let Some(endpoint) = endpoint {
-            ip = endpoint.ip().to_string();
+            ip = endpoint.host().to_string();
             port = endpoint.port().to_string();
 
             attributes.insert("endpoint-address", &ip);
@@ -196,7 +196,7 @@ impl<T: Unpin + AsyncWrite + AsyncRead> Api<T> {
         name: &str,
         interface: &str,
         public_key: &str,
-        endpoint: Option<SocketAddr>,
+        endpoint: Option<Endpoint>,
         allowed_addresses: &str,
         persistent_keepalive: &str,
     ) -> anyhow::Result<()> {
@@ -211,7 +211,7 @@ impl<T: Unpin + AsyncWrite + AsyncRead> Api<T> {
 
         let (ip, port);
         if let Some(endpoint) = endpoint {
-            ip = endpoint.ip().to_string();
+            ip = endpoint.host().to_string();
             port = endpoint.port().to_string();
 
             attributes.insert("endpoint-address", &ip);

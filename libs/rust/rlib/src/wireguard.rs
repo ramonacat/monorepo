@@ -28,6 +28,7 @@ pub struct Responder {
     name: Hostname,
     public_key: String,
     endpoints: Vec<SocketAddr>,
+    port: u16,
 }
 
 impl Responder {
@@ -35,13 +36,17 @@ impl Responder {
         host_id: Uuid,
         name: Hostname,
         public_key: String,
+        // TODO this should be a list that accepts hostnames as well, and we should have some way of
+        // marking them as globally resolvable
         endpoints: Vec<SocketAddr>,
+        port: u16,
     ) -> Self {
         Self {
             host_id,
             name,
             public_key,
             endpoints,
+            port,
         }
     }
 
@@ -54,6 +59,10 @@ impl Responder {
             )
             .copied()
             .next()
+    }
+
+    pub fn port(&self) -> u16 {
+        self.port
     }
 }
 

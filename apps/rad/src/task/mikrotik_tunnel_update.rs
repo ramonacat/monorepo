@@ -3,6 +3,7 @@ use std::{collections::HashMap, net::IpAddr, time::Duration};
 use async_trait::async_trait;
 use rlib::{
     hosts::{HostAddress, Hostname, NetworkingState, PostHostStateRequest, WireguardState},
+    networking::Endpoint,
     wireguard::{RemoteEndpoint, Tunnel},
 };
 use tracing::{debug, info};
@@ -163,9 +164,18 @@ async fn reoncile_peer(
         .await?
         .pop();
 
+    let remote_endpoint_address = remote_endpoint
+        .as_responder()
+        .and_then(rlib::wireguard::Responder::endpoint)
+        .map(Endpoint::from_socket_addr)
+        .or_else(|| {
+            remote_endpoint
+                .as_responder()
+                .map(|x| Endpoint::new_hostname(remote_endpoint.hostname().clone(), x.port()))
+        });
+
     if let Some(current_peer) = current_peer {
         info!(?current_peer, "found existing peer");
-
         if remote_endpoint.public_key() != current_peer.public_key
             || remote_endpoint
                 .as_responder()
@@ -177,9 +187,7 @@ async fn reoncile_peer(
                 &current_peer.id,
                 interface_name,
                 remote_endpoint.public_key(),
-                remote_endpoint
-                    .as_responder()
-                    .and_then(rlib::wireguard::Responder::endpoint),
+                remote_endpoint_address,
                 "0.0.0.0/0,::/0",
                 "25s",
             )
@@ -190,9 +198,7 @@ async fn reoncile_peer(
             remote_endpoint.hostname().first_label(),
             interface_name,
             remote_endpoint.public_key(),
-            remote_endpoint
-                .as_responder()
-                .and_then(rlib::wireguard::Responder::endpoint),
+            remote_endpoint_address,
             "0.0.0.0/0,::/0",
             "25s",
         )

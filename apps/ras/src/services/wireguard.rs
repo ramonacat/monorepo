@@ -120,12 +120,23 @@ async fn reconcile_tunnels(tx: &mut Transaction<'_, Postgres>) -> anyhow::Result
         .collect();
     sorted_candidates.sort();
 
-    let mut current_tunnels: HashMap<_, _> = sqlx::query!("SELECT * FROM wireguard_tunnel")
-        .fetch_all(&mut **tx)
-        .await?
-        .into_iter()
-        .map(|x| (UnorderedPair(x.initiator_id, x.responder_id), x))
-        .collect();
+    let mut current_tunnels: HashMap<_, _> = sqlx::query!(
+        "
+        SELECT wt.* FROM wireguard_tunnel wt 
+        LEFT JOIN host hi ON wt.initiator_id=hi.id 
+        LEFT JOIN host hr ON wt.responder_id=hr.id
+        WHERE hi.id IS NULL 
+            OR hr.id IS NULL 
+            OR (
+                ARRAY['wireguard', 'router'] <@ hi.roles 
+                AND ARRAY['wireguard', 'router'] <@ hr.roles
+            )"
+    )
+    .fetch_all(&mut **tx)
+    .await?
+    .into_iter()
+    .map(|x| (UnorderedPair(x.initiator_id, x.responder_id), x))
+    .collect();
 
     let cidr_parent_id = get_allocation_id(tx, ALLOCATION_NAME_WIREGUARD_TUNNELS)
         .await?
@@ -269,6 +280,7 @@ pub async fn get_tunnels_for_host(
                         .iter()
                         .map(|y| SocketAddr::new(y.addr(), x.responder_port.try_into().unwrap()))
                         .collect(),
+                    x.responder_port.try_into().unwrap(),
                 ),
                 x.cidr,
             )

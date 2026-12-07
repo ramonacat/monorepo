@@ -1,4 +1,45 @@
-use std::net::Ipv4Addr;
+use std::{
+    fmt::Display,
+    net::{IpAddr, Ipv4Addr, SocketAddr},
+};
+
+use crate::hosts::Hostname;
+
+#[derive(Debug, Clone)]
+pub enum HostnameOrAddress {
+    Hostname(Hostname),
+    Address(IpAddr),
+}
+
+impl Display for HostnameOrAddress {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            HostnameOrAddress::Hostname(hostname) => write!(f, "{}", hostname),
+            HostnameOrAddress::Address(ip_addr) => write!(f, "{}", ip_addr),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct Endpoint(HostnameOrAddress, u16);
+
+impl Endpoint {
+    pub fn new_hostname(hostname: Hostname, port: u16) -> Self {
+        Self(HostnameOrAddress::Hostname(hostname), port)
+    }
+
+    pub fn from_socket_addr(addr: SocketAddr) -> Self {
+        Self(HostnameOrAddress::Address(addr.ip()), addr.port())
+    }
+
+    pub fn host(&self) -> &HostnameOrAddress {
+        &self.0
+    }
+
+    pub fn port(&self) -> u16 {
+        self.1
+    }
+}
 
 // this is basically a copy of Ipv4Addr::is_global from the standard library (it's unstable, but
 // it is correct enough, so it's fine)

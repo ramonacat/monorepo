@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT * FROM wireguard_tunnel",
+  "query": "\n        SELECT wt.* FROM wireguard_tunnel wt \n        LEFT JOIN host hi ON wt.initiator_id=hi.id \n        LEFT JOIN host hr ON wt.responder_id=hr.id\n        WHERE hi.id IS NULL \n            OR hr.id IS NULL \n            OR (\n                ARRAY['wireguard', 'router'] <@ hi.roles \n                AND ARRAY['wireguard', 'router'] <@ hr.roles\n            )",
   "describe": {
     "columns": [
       {
@@ -70,5 +70,5 @@
       false
     ]
   },
-  "hash": "a8a3f8c12f6ebdfa904c031e74cdc1a767cff911b101aa3346cddb5a74ac57c0"
+  "hash": "fb840830a9a5bbc2825873b497078f567fc65921cfcf46fee397f48d3a6f9669"
 }
