@@ -108,7 +108,7 @@ module "scarletwound-firewall" {
     { chain = "forward", action = "accept", in_interface = module.scarletwound-vlan2.vlan_interface, out_interface = module.scarletwound-vlan9.vlan_interface },
     { chain = "forward", action = "accept", in_interface = module.scarletwound-vlan2.vlan_interface, out_interface = module.scarletwound-vlan10.vlan_interface },
     { chain = "forward", action = "accept", in_interface = module.scarletwound-vlan2.vlan_interface, dst_address = "10.64.0.0/11" },
-    { chain = "forward", action = "accept", src_address = "10.255.240.110", dst_address = "10.32.9.0/32" },
+    { chain = "forward", action = "accept", src_address = "10.255.240.110", out_interface = module.scarletwound-vlan10.vlan_interface },
     {
       chain             = "forward",
       action            = "accept",
