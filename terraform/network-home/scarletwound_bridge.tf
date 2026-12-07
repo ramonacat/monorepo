@@ -83,3 +83,19 @@ resource "routeros_interface_list_member" "scarletwound-lan-bridge0" {
   interface = routeros_interface_bridge.scarletwound-bridge0.name
   list      = routeros_interface_list.scarletwound-lan.name
 }
+
+resource "routeros_bridge_port" "scarletwound-wlan1-cameras" {
+  provider    = routeros.router-scarletwound
+  interface   = routeros_interface_wireless.scarletwound-wlan1-cameras.name
+  bridge      = routeros_interface_bridge.scarletwound-bridge0.name
+  frame_types = "admit-only-untagged-and-priority-tagged"
+  pvid        = module.scarletwound-vlan10.vlan_id
+}
+
+resource "routeros_bridge_port" "scarletwound-wlan2-cameras" {
+  provider    = routeros.router-scarletwound
+  interface   = routeros_interface_wireless.scarletwound-wlan2-cameras.name
+  bridge      = routeros_interface_bridge.scarletwound-bridge0.name
+  frame_types = "admit-only-untagged-and-priority-tagged"
+  pvid        = module.scarletwound-vlan10.vlan_id
+}

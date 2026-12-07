@@ -42,3 +42,8 @@ variable "wifi_psk_low_privilege" {
   type      = string
   sensitive = true
 }
+
+variable "wifi_psk_cameras" {
+  type      = string
+  sensitive = true
+}

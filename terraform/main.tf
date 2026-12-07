@@ -159,4 +159,5 @@ module "network-home" {
   vault_role             = vault_pki_secret_backend_role.hosts.name
   wifi_psk_iot           = var.wifi_psk_iot
   wifi_psk_low_privilege = var.wifi_psk_low_privilege
+  wifi_psk_cameras       = var.wifi_psk_cameras
 }

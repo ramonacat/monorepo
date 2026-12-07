@@ -42,6 +42,16 @@ resource "routeros_interface_wireless_security_profiles" "scarletwound-iot" {
   wpa2_pre_shared_key  = var.wifi_psk_iot
 }
 
+resource "routeros_interface_wireless_security_profiles" "scarletwound-cameras" {
+  provider = routeros.router-scarletwound
+
+  name                 = "cameras"
+  mode                 = "dynamic-keys"
+  authentication_types = ["wpa-psk", "wpa2-psk"]
+  wpa_pre_shared_key   = var.wifi_psk_cameras
+  wpa2_pre_shared_key  = var.wifi_psk_cameras
+}
+
 resource "routeros_interface_wireless" "scarletwound-wlan1-low-privilege" {
   provider         = routeros.router-scarletwound
   security_profile = routeros_interface_wireless_security_profiles.scarletwound-low-privilege.name
@@ -83,5 +93,29 @@ resource "routeros_interface_wireless" "scarletwound-wlan2-iot" {
   name             = "wlan2-iot"
   ssid             = "ramona/iot"
   vlan_id          = module.scarletwound-vlan6.vlan_id
+  disabled         = false
+}
+
+resource "routeros_interface_wireless" "scarletwound-wlan1-cameras" {
+  provider = routeros.router-scarletwound
+
+  security_profile = routeros_interface_wireless_security_profiles.scarletwound-cameras.name
+  mode             = "ap-bridge"
+  master_interface = routeros_interface_wireless.scarletwound-wlan1.name
+  name             = "wlan1-cameras"
+  ssid             = "ramona/c"
+  vlan_id          = module.scarletwound-vlan10.vlan_id
+  disabled         = false
+}
+
+resource "routeros_interface_wireless" "scarletwound-wlan2-cameras" {
+  provider = routeros.router-scarletwound
+
+  security_profile = routeros_interface_wireless_security_profiles.scarletwound-cameras.name
+  mode             = "ap-bridge"
+  master_interface = routeros_interface_wireless.scarletwound-wlan2.name
+  name             = "wlan2-cameras"
+  ssid             = "ramona/c"
+  vlan_id          = module.scarletwound-vlan10.vlan_id
   disabled         = false
 }
