@@ -22,6 +22,7 @@ resource "routeros_ip_dhcp_server_network" "main" {
   address    = var.cidr
   gateway    = cidrhost(var.cidr, 1)
   dns_server = ["10.254.0.2"]
+  ntp_server = [cidrhost(var.cidr, 1)]
   netmask    = local.prefix_length
 }
 

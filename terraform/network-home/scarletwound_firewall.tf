@@ -60,6 +60,13 @@ module "scarletwound-firewall" {
       chain    = "input",
       action   = "accept",
       protocol = "udp",
+      dst_port = "123",
+      comment  = "ntp"
+    },
+    {
+      chain    = "input",
+      action   = "accept",
+      protocol = "udp",
       dst_port = "53,5353",
       comment  = "dns/udp"
     },
