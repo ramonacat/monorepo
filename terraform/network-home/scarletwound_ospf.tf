@@ -18,10 +18,23 @@ resource "routeros_routing_ospf_interface_template" "scarletwound-local-network"
   provider = routeros.router-scarletwound
 
   area    = routeros_routing_ospf_area.scarletwound-backbone.name
-  use_bfd = true
+  use_bfd = false
   cost    = 1000
   # TODO this should come from the ras ipam provider
   networks = ["10.32.0.0/14"]
+  passive  = true
+}
+
+# NOTE: HACK: TODO:
+# this has to be manualy ordered, as move_items won't accept a resource with a dash in its name (e.g. interface-template)
+resource "routeros_routing_ospf_interface_template" "scarletwound-camera-tunnel" {
+  provider = routeros.router-scarletwound
+  networks = ["10.255.240.110/31"]
+
+  area    = routeros_routing_ospf_area.scarletwound-backbone.name
+  use_bfd = false
+  cost    = 10000
+  passive = true
 }
 
 resource "routeros_routing_ospf_interface_template" "scarletwound-tunnels" {
