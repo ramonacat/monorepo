@@ -8,6 +8,7 @@ mod env;
 mod host;
 mod io;
 mod linux;
+mod load_balancer;
 mod mikrotik;
 mod network;
 mod state;
@@ -20,7 +21,7 @@ use std::{
 };
 
 use tokio::time::sleep;
-use tracing::{Level, debug, error, info, warn};
+use tracing::{Level, debug, error, info, trace, warn};
 
 use crate::task::{
     Task, TaskContext, generate_bird_config::GenerateBirdConfig,
@@ -70,7 +71,7 @@ async fn main() {
         let now = SystemTime::now();
 
         for task in &mut tasks {
-            info!(?task, "processing task");
+            trace!(?task, "processing task");
 
             let Some(next_run_at) = task.next_run_at else {
                 debug!(?task, "not scheduled to run");
@@ -79,7 +80,7 @@ async fn main() {
             };
 
             if next_run_at > now {
-                debug!(?task, ?now, "not scheduled to run yet");
+                trace!(?task, ?now, "not scheduled to run yet");
 
                 continue;
             }
