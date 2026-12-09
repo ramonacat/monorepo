@@ -90,11 +90,11 @@ helmCharts:
         priorityClassName: infra-important
         resources:
           requests:
-            cpu: 50m
-            memory: 64Mi
-          limits:
             cpu: 100m
-            memory: 128Mi
+            memory: 32Mi
+          limits:
+            cpu: 150m
+            memory: 64Mi
         image:
           pullPolicy: Always
       kube-state-metrics:
