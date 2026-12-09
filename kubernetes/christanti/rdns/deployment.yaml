@@ -8,7 +8,7 @@ spec:
   selector:
     matchLabels:
       app: rdns
-  replicas: 2
+  replicas: 4
   strategy:
     rollingUpdate:
       maxSurge: 50%
@@ -21,6 +21,13 @@ spec:
       labels:
         app: rdns
     spec:
+      topologySpreadConstraints:
+        - topologyKey: topology.kubernetes.io/zone
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule
       imagePullSecrets:
         - name: forgejo-container-credentials
       containers:
