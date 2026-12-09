@@ -90,10 +90,10 @@ helmCharts:
         priorityClassName: infra-important
         resources:
           requests:
-            cpu: 100m
+            cpu: 50m
             memory: 32Mi
           limits:
-            cpu: 150m
+            cpu: 300m
             memory: 64Mi
         image:
           pullPolicy: Always
