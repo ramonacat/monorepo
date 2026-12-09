@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: config
+data:
+  # todo the forward zones should be generated for each dns_zone that is configured in ras
+  unbound.conf: |-
+    server:
+      username: ""
+      chroot: ""
+      interface-automatic: yes
+      qname-minimisation: yes
+      access-control: 10.0.0.0/8 allow
+      log-servfail: yes
+    auth-zone:
+      name: i.ramona.fun
+      primary: 10.254.3.4
+    auth-zone:
+      name: home.ramona.fun
+      primary: 10.254.3.4
