@@ -2,7 +2,7 @@
   systemd =
     let
       resolvConf = pkgs.writeText "resolv.conf" ''
-        nameserver 10.254.0.2
+        nameserver 10.254.3.5
       '';
       kubelet-config = pkgs.writeText "kubelet.conf" ''
         apiVersion: kubelet.config.k8s.io/v1beta1
