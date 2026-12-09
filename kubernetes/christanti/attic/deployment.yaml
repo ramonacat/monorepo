@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: attic
+  labels:
+    app: attic
+spec:
+  selector:
+    matchLabels:
+      app: attic
+  replicas: 4
+  strategy:
+    rollingUpdate:
+      maxSurge: 50%
+      maxUnavailable: 50%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: attic
+    spec:
+      imagePullSecrets:
+        - name: forgejo-container-credentials
+      topologySpreadConstraints:
+        - topologyKey: topology.kubernetes.io/region
+          maxSkew: 1
+          whenUnsatisfiable: ScheduleAnyway
+        - topologyKey: kubernetes.io/hostname
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule
+      containers:
+        - name: attic
+          image: code.ramona.fun/ramona/monorepo/attic:1796676304
+          imagePullPolicy: Always
+          command:
+            - /bin/atticd
+            - --config
+            - /etc/attic/attic.conf
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 512Mi
+          volumeMounts:
+            - mountPath: /etc/attic/
+              name: config
+          envFrom:
+            - secretRef:
+                name: token-key
+            - secretRef:
+                name: s3
+            - secretRef:
+                name: db
+          ports:
+            - containerPort: 8080
+              name: attic
+      volumes:
+        - name: config
+          configMap:
+            name: config
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: token-key
+spec:
+  refreshInterval: 1m
+  target:
+    name: token-key
+    creationPolicy: Owner
+    template:
+      data:
+        ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64: '{{ .ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64 }}'
+  dataFrom:
+    - sourceRef:
+        storeRef:
+          kind: ClusterSecretStore
+          name: vault
+      extract:
+        key: attic/token-key
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: s3
+spec:
+  refreshInterval: 1m
+  target:
+    name: s3
+    creationPolicy: Owner
+    template:
+      data:
+        AWS_ACCESS_KEY_ID: '{{ .AWS_ACCESS_KEY_ID }}'
+        AWS_SECRET_ACCESS_KEY: '{{ .AWS_SECRET_ACCESS_KEY }}'
+  dataFrom:
+    - sourceRef:
+        storeRef:
+          kind: ClusterSecretStore
+          name: vault
+      extract:
+        key: attic/s3

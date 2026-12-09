@@ -1,0 +1,99 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: attic
+  namespace: postgres
+  labels:
+    cnpg.io/reload: "true"
+spec:
+  cluster:
+    name: main
+  databaseReclaimPolicy: delete
+  ensure: present
+  name: attic
+  owner: attic
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: attic
+  namespace: postgres
+  labels:
+    cnpg.io/reload: "true"
+spec:
+  cluster:
+    name: main
+  databaseRoleReclaimPolicy: delete
+  ensure: present
+  inherit: true
+  name: attic
+  login: true
+  passwordSecret:
+    name: db-password-attic
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  namespace: postgres
+  name: db-password-attic
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: db-password-attic
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: "attic"
+        password: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: pg-password-generator
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  namespace: postgres
+  name: db-password-attic
+spec:
+  deletionPolicy: Delete
+  refreshInterval: 1m
+  secretStoreRefs:
+    - name: vault
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: db-password-attic
+  data:
+    - match:
+        remoteRef:
+          remoteKey: attic/db
+      conversionStrategy: None
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db
+spec:
+  refreshInterval: 1m
+  target:
+    name: db
+    creationPolicy: Owner
+    template:
+      data:
+        ATTIC_SERVER_DATABASE_URL: 'postgres://{{ .username }}:{{ .password }}@cloudnative-pg-database-cluster-pooler-rw.cloudnative-pg-database/attic'
+  dataFrom:
+    - sourceRef:
+        storeRef:
+          kind: ClusterSecretStore
+          name: vault
+      extract:
+        key: attic/db
+        conversionStrategy: Default
+        decodingStrategy: None
+        metadataPolicy: None
