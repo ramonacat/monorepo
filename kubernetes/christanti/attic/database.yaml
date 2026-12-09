@@ -86,7 +86,7 @@ spec:
     creationPolicy: Owner
     template:
       data:
-        ATTIC_SERVER_DATABASE_URL: 'postgres://{{ .username }}:{{ .password }}@cloudnative-pg-database-cluster-pooler-rw.cloudnative-pg-database/attic'
+        ATTIC_SERVER_DATABASE_URL: 'postgres://{{ .username }}:{{ .password }}@rw.postgres/attic'
   dataFrom:
     - sourceRef:
         storeRef:
