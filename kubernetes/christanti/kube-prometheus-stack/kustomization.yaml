@@ -10,7 +10,9 @@ helmCharts:
     valuesInline:
       alertmanager:
         alertmanagerSpec:
-          replicas: 1
+          replicas: 2
+          secrets:
+            - discord-hook
         route:
           main:
             enabled: true
@@ -22,13 +24,19 @@ helmCharts:
         config:
           # TODO also route to discord!
           route:
-            receiver: "null"
+            receiver: "discord"
             group_by: ["severity"]
             routes: 
+              - receiver: discord
+                group_wait: 15m
+                matchers:
+                  - "severity=warning"
               - receiver: "null"
                 matchers: ["severity=~\"none|info\""]
         receivers:
           - name: "null"
+          - name: discord
+            webhook_url_file: /etc/alertmanager/secrets/discord-hook
       grafana:
         enabled: false
         namespaceOverride: grafana
@@ -55,7 +63,7 @@ helmCharts:
               - name: gateway-i
                 namespace: kgateway-system
         prometheusSpec:
-          replicas: 1
+          replicas: 2
           cleanPrometheusOperatorObjectNames: true
           retentionSize: "18GB"
           podMonitorSelectorNilUsesHelmValues: false
@@ -133,3 +141,8 @@ helmCharts:
           - 10.64.0.16
           - 10.64.0.17
           - 10.64.0.18
+      defaultRules:
+        disabled:
+          etcdMemberCommunicationSlow: true
+resources:
+  - secret.yaml
