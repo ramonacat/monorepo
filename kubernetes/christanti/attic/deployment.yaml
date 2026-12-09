@@ -19,6 +19,17 @@ spec:
       labels:
         app: attic
     spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/region
+                    operator: In
+                    values:
+                      - home
+
       imagePullSecrets:
         - name: forgejo-container-credentials
       topologySpreadConstraints:
