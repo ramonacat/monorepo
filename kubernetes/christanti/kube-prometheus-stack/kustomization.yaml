@@ -33,10 +33,10 @@ helmCharts:
                   - "severity=warning"
               - receiver: "null"
                 matchers: ["severity=~\"none|info\""]
-        receivers:
-          - name: "null"
-          - name: discord
-            webhook_url_file: /etc/alertmanager/secrets/discord-hook
+          receivers:
+            - name: "null"
+            - name: discord
+              webhook_url_file: /etc/alertmanager/secrets/discord-hook
       grafana:
         enabled: false
         namespaceOverride: grafana
