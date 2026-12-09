@@ -36,7 +36,8 @@ helmCharts:
           receivers:
             - name: "null"
             - name: discord
-              webhook_url_file: /etc/alertmanager/secrets/discord-hook
+              discord_configs:
+                - webhook_url_file: /etc/alertmanager/secrets/discord-hook
       grafana:
         enabled: false
         namespaceOverride: grafana
