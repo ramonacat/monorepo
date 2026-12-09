@@ -10,7 +10,7 @@ helmCharts:
       replicaCount: 2
       priorityClassName: infra-required
       topologySpreadConstraints:
-        - topologyKey: topology.kubernetes.io/zone
+        - topologyKey: topology.kubernetes.io/region
           maxSkew: 1
           whenUnsatisfiable: ScheduleAnyway
         - topologyKey: kubernetes.io/hostname
@@ -46,7 +46,7 @@ helmCharts:
           cpu: 50m
           memory: 64Mi
       topologySpreadConstraints:
-        - topologyKey: topology.kubernetes.io/zone
+        - topologyKey: topology.kubernetes.io/region
           maxSkew: 1
           whenUnsatisfiable: ScheduleAnyway
         - topologyKey: kubernetes.io/hostname

@@ -24,7 +24,7 @@ spec:
       imagePullSecrets:
         - name: forgejo-container-credentials
       topologySpreadConstraints:
-        - topologyKey: topology.kubernetes.io/zone
+        - topologyKey: topology.kubernetes.io/region
           maxSkew: 1
           whenUnsatisfiable: ScheduleAnyway
         - topologyKey: kubernetes.io/hostname

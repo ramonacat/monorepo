@@ -14,7 +14,7 @@ helmCharts:
       service:
         clusterIP: 10.80.0.10
       topologySpreadConstraints:
-        - topologyKey: topology.kubernetes.io/zone
+        - topologyKey: topology.kubernetes.io/region
           maxSkew: 1
           whenUnsatisfiable: ScheduleAnyway
         - topologyKey: kubernetes.io/hostname

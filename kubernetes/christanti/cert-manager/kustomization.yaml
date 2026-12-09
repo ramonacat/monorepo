@@ -39,7 +39,7 @@ helmCharts:
         pullPolicy: Always
       topologySpreadConstraints:
         - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
+          topologyKey: topology.kubernetes.io/region
           whenUnsatisfiable: DoNotSchedule
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
@@ -60,7 +60,7 @@ helmCharts:
           minAvailable: 1
         topologySpreadConstraints:
           - maxSkew: 1
-            topologyKey: topology.kubernetes.io/zone
+            topologyKey: topology.kubernetes.io/region
             whenUnsatisfiable: DoNotSchedule
           - maxSkew: 1
             topologyKey: kubernetes.io/hostname
@@ -78,7 +78,7 @@ helmCharts:
           pullPolicy: Always
         topologySpreadConstraints:
           - maxSkew: 1
-            topologyKey: topology.kubernetes.io/zone
+            topologyKey: topology.kubernetes.io/region
             whenUnsatisfiable: DoNotSchedule
           - maxSkew: 1
             topologyKey: kubernetes.io/hostname
@@ -112,7 +112,7 @@ helmCharts:
         minAvailable: 1
       topologySpreadConstraints:
         - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
+          topologyKey: topology.kubernetes.io/region
           whenUnsatisfiable: DoNotSchedule
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
@@ -148,7 +148,7 @@ helmCharts:
           memory: 64Mi
       topologySpreadConstraints:
         - maxSkew: 1
-          topologyKey: topology.kubernetes.io/zone
+          topologyKey: topology.kubernetes.io/region
           whenUnsatisfiable: DoNotSchedule
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname

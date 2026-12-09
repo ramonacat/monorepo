@@ -9,7 +9,7 @@ spec:
     storageClass: main
   topologySpreadConstraints:
     - maxSkew: 1
-      topologyKey: topology.kubernetes.io/zone
+      topologyKey: topology.kubernetes.io/region
       whenUnsatisfiable: DoNotSchedule
     - maxSkew: 1
       topologyKey: kubernetes.io/hostname

@@ -20,7 +20,7 @@ spec:
     spec:
       priorityClassName: infra-critical
       topologySpreadConstraints:
-        - topologyKey: topology.kubernetes.io/zone
+        - topologyKey: topology.kubernetes.io/region
           maxSkew: 1
           whenUnsatisfiable: ScheduleAnyway
         - topologyKey: kubernetes.io/hostname
