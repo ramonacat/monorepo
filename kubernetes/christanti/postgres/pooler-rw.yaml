@@ -5,10 +5,13 @@ metadata:
 spec:
   cluster:
     name: main
-  instances: 2
+  instances: 8
   pgbouncer:
     poolMode: session
   type: rw
+  serviceTemplate:
+    spec:
+      trafficDistribution: PreferSameZone
   template:
     spec:
       initContainers:
