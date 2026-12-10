@@ -12,6 +12,8 @@ _: {
   config = {
     ramona = {
       machine.location = "contabo-eu";
+      machine.zone = "contabo-eu";
+
       home-subnet = "10.64.0.17/32";
       host-group-names = [ "kubernetes/christanti/public" ];
 

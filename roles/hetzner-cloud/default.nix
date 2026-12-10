@@ -9,6 +9,7 @@
     ramona.machine = {
       roles = [ "hetzner-cloud" ];
       location = "hetzner";
+      zone = "hetzner";
     };
   };
 }

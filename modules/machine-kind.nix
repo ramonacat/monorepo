@@ -28,6 +28,17 @@
                 "ovh-gra1"
               ];
             };
+            zone = lib.mkOption {
+              type = enum [
+                "home"
+                "pl1"
+                # TODO remove, replace with specific regions
+                "hetzner"
+                "roaming"
+                "contabo-eu"
+                "ovh-gra1"
+              ];
+            };
             hasPublicIP = lib.mkOption { type = bool; };
             roles = lib.mkOption { type = listOf str; };
             tailscale-tags = lib.mkOption {

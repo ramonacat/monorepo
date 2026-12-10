@@ -13,6 +13,7 @@ _: {
   config = {
     ramona = {
       machine.location = "pl1";
+      machine.zone = "pl1";
     };
   };
 }

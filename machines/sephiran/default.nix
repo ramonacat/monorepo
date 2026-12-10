@@ -12,6 +12,7 @@ _: {
   config = {
     ramona = {
       machine.location = "ovh-gra1";
+      machine.zone = "ovh-gra1";
       home-subnet = "10.64.0.18/32";
 
       kubernetes = {

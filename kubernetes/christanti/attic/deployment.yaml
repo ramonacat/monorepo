@@ -8,7 +8,7 @@ spec:
   selector:
     matchLabels:
       app: attic
-  replicas: 4
+  replicas: 8
   strategy:
     rollingUpdate:
       maxSurge: 50%

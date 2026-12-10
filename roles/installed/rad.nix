@@ -175,7 +175,7 @@
               host_group_names = config.ramona.host-group-names;
               home_subnet = config.ramona.home-subnet;
               region = config.ramona.machine.location;
-              zone = "az1";
+              zone = config.ramona.machine.zone;
               roles = config.ramona.machine.roles;
             }
             // (

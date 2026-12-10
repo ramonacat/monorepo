@@ -27,6 +27,8 @@ _: {
   config = {
     ramona = {
       machine.location = "home";
+      machine.zone = "home";
+
       home-subnet = "10.32.3.0/24";
     };
   };

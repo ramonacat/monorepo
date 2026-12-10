@@ -3,6 +3,7 @@ kind: Service
 metadata:
   name: attic
 spec:
+  trafficDistribution: PreferSameZone
   selector:
     app: attic
   ports:
